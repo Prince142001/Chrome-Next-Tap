@@ -1,0 +1,86 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource/poppins/300.css';
+@import '@fontsource/poppins/400.css';
+@import '@fontsource/poppins/500.css';
+@import '@fontsource/poppins/600.css';
+@import '@fontsource/poppins/800.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: var(--app-font, 'Inter Variable', ui-sans-serif, system-ui, sans-serif);
+  /* Overridden at runtime from Appearance → Accent color. */
+  --color-accent: #6366f1;
+}
+
+/* Surface tokens — overridden at runtime by the appearance settings. */
+:root {
+  --surface-rgb: 255 255 255;
+  --surface-border: rgb(15 23 42 / 0.08);
+  --surface-alpha: 0.65;
+  --surface-blur: 20px;
+}
+:root.dark {
+  --surface-rgb: 15 23 42;
+  --surface-border: rgb(255 255 255 / 0.08);
+}
+
+/* Frosted-glass surface for cards and bars (opacity/blur follow the user's settings). */
+@utility glass {
+  background-color: rgb(var(--surface-rgb) / var(--surface-alpha));
+  border: 1px solid var(--surface-border);
+  backdrop-filter: blur(var(--surface-blur)) saturate(1.4);
+  box-shadow: 0 8px 32px -12px rgb(15 23 42 / 0.18);
+  &:where(.dark, .dark *) {
+    box-shadow: 0 8px 32px -12px rgb(0 0 0 / 0.6);
+  }
+}
+
+/* Popovers and dialogs stay readable even with very transparent cards. */
+@utility glass-strong {
+  background-color: rgb(var(--surface-rgb) / max(var(--surface-alpha), 0.88));
+  border: 1px solid var(--surface-border);
+  backdrop-filter: blur(max(var(--surface-blur), 16px)) saturate(1.4);
+  box-shadow: 0 16px 48px -12px rgb(15 23 42 / 0.3);
+  &:where(.dark, .dark *) {
+    box-shadow: 0 16px 48px -12px rgb(0 0 0 / 0.7);
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply min-h-screen bg-slate-100 font-sans text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+  input[type='range'] {
+    accent-color: var(--color-accent);
+  }
+}
+
+/* Appearance → Animations off. */
+.no-anim *,
+.no-anim *::before,
+.no-anim *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+@utility animate-pop-in {
+  animation: pop-in 140ms ease-out;
+}

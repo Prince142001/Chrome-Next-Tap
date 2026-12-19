@@ -1,0 +1,28 @@
+import { useEffect } from 'react';
+import { getFont } from '@/data/fonts';
+import { hexToRgbChannels } from '@/lib/color';
+import { useSettings } from '@/store/settings';
+import { useResolvedDark } from './useResolvedDark';
+
+/** Pushes the appearance settings onto <html> as a class + CSS variables. */
+export function useApplyAppearance() {
+  const a = useSettings((s) => s.appearance);
+  const dark = useResolvedDark();
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('dark', dark);
+    root.classList.toggle('no-anim', !a.animations);
+    root.style.setProperty('--color-accent', a.accent);
+    root.style.setProperty('--surface-alpha', String(a.surfaceOpacity / 100));
+    root.style.setProperty('--surface-blur', `${a.blur}px`);
+    root.style.setProperty('--app-font', getFont(a.font).stack);
+    if (a.surface) root.style.setProperty('--surface-rgb', hexToRgbChannels(a.surface));
+    else root.style.removeProperty('--surface-rgb');
+    try {
+      localStorage.setItem('nextab-theme', a.mode); // read by public/theme-init.js before first paint
+    } catch {
+      /* storage unavailable */
+    }
+  }, [a, dark]);
+}

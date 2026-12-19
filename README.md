@@ -23,6 +23,7 @@ npm run icons    # regenerate public/icons/*.png
 | Permission | Why | When |
 |---|---|---|
 | `storage` | Save settings and shortcuts locally | Install |
+| `unlimitedStorage` | Room for custom icons and uploaded wallpapers (kept on-device) | Install |
 | `favicon` | Show site icons from Chrome's local cache (no external requests) | Install |
 | `bookmarks` (optional) | Import your Chrome bookmarks bar | Only when you click **Import from Chrome** |
 
@@ -31,7 +32,7 @@ All data stays on your device.
 ## Roadmap
 
 - [x] **Phase 1 – Core:** new-tab override, clock & greeting, search engine selector, app launcher, shortcuts grid, light/dark/system theme
-- [ ] **Phase 2 – Customization:** wallpapers & gradients, theme editor, accent color, full settings panel, launcher/shortcut management (drag & drop, folders, custom engines)
+- [x] **Phase 2 – Customization:** 8 built-in themes + saved custom themes, wallpapers / colors / gradients / uploads / random, accent, fonts, blur & opacity, layouts, clock styles, full settings panel, custom search engines, editable app launcher + pinned-apps dock, shortcut folders, search, pin, A–Z/manual sort, grid/list view, drag & drop, custom icons
 - [ ] **Phase 3 – Productivity:** to-do, notes, weather, recent history, recently closed tabs, Pomodoro
 - [ ] **Phase 4 – Advanced:** layout editor, profiles, sync, backup/restore
 - [ ] **Phase 5 – Publishing:** branding, privacy policy, store listing

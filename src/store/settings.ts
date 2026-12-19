@@ -1,0 +1,97 @@
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { extensionStorage } from '@/lib/storage';
+import { newId } from '@/lib/id';
+import { DEFAULT_ENGINE_ID, type SearchEngine } from '@/data/searchEngines';
+import { DEFAULT_APPEARANCE, type Appearance, type Theme, type ThemeMode } from '@/data/themes';
+
+export type { ThemeMode };
+export type Layout = 'center' | 'left' | 'compact';
+export type ClockStyle = 'classic' | 'thin' | 'bold' | 'mono' | 'outline';
+
+export interface Settings {
+  userName: string;
+  layout: Layout;
+  showDock: boolean;
+  clock24h: boolean;
+  showSeconds: boolean;
+  clockStyle: ClockStyle;
+  showGreeting: boolean;
+  showDate: boolean;
+  searchEngineId: string;
+  customEngines: SearchEngine[];
+  searchNewTab: boolean;
+  appearance: Appearance;
+  savedThemes: Theme[];
+}
+
+interface SettingsState extends Settings {
+  update: (patch: Partial<Settings>) => void;
+  updateAppearance: (patch: Partial<Appearance>) => void;
+  applyTheme: (appearance: Appearance) => void;
+  saveTheme: (name: string) => void;
+  deleteTheme: (id: string) => void;
+  addEngine: (engine: Omit<SearchEngine, 'id' | 'custom'>) => void;
+  removeEngine: (id: string) => void;
+  reset: () => void;
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  userName: '',
+  layout: 'center',
+  showDock: true,
+  clock24h: false,
+  showSeconds: false,
+  clockStyle: 'classic',
+  showGreeting: true,
+  showDate: true,
+  searchEngineId: DEFAULT_ENGINE_ID,
+  customEngines: [],
+  searchNewTab: false,
+  appearance: DEFAULT_APPEARANCE,
+  savedThemes: [],
+};
+
+export const useSettings = create<SettingsState>()(
+  persist(
+    (set, get) => ({
+      ...DEFAULT_SETTINGS,
+      update: (patch) => set(patch),
+      updateAppearance: (patch) => set((s) => ({ appearance: { ...s.appearance, ...patch } })),
+      applyTheme: (appearance) => set({ appearance: { ...appearance } }),
+      saveTheme: (name) =>
+        set((s) => ({ savedThemes: [...s.savedThemes, { id: newId(), name, appearance: { ...s.appearance } }] })),
+      deleteTheme: (id) => set((s) => ({ savedThemes: s.savedThemes.filter((t) => t.id !== id) })),
+      addEngine: (engine) =>
+        set((s) => {
+          const id = `custom-${newId()}`;
+          return { customEngines: [...s.customEngines, { ...engine, id, custom: true }], searchEngineId: id };
+        }),
+      removeEngine: (id) =>
+        set((s) => ({
+          customEngines: s.customEngines.filter((e) => e.id !== id),
+          searchEngineId: s.searchEngineId === id ? DEFAULT_ENGINE_ID : s.searchEngineId,
+        })),
+      reset: () => set({ ...DEFAULT_SETTINGS, savedThemes: get().savedThemes }),
+    }),
+    {
+      name: 'nextab-settings',
+      version: 2,
+      storage: createJSONStorage(() => extensionStorage),
+      migrate: (persisted, version) => {
+        const old = (persisted ?? {}) as Record<string, unknown>;
+        if (version < 2) {
+          // v1 kept `theme` at the top level; it now lives in appearance.mode.
+          const { theme, ...rest } = old;
+          return { ...rest, appearance: { ...DEFAULT_APPEARANCE, mode: (theme as ThemeMode) ?? 'system' } };
+        }
+        return old;
+      },
+      // Deep-merge appearance so newly added appearance options get their defaults.
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<Settings>;
+        return { ...current, ...p, appearance: { ...current.appearance, ...p.appearance } };
+      },
+    },
+  ),
+);
