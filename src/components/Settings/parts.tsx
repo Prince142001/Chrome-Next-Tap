@@ -3,10 +3,12 @@ import { useState, type ReactNode } from 'react';
 export function Group({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
     <section className="space-y-3">
-      <div>
-        <h3 className="text-sm font-semibold">{title}</h3>
-        {description && <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{description}</p>}
-      </div>
+      {(title || description) && (
+        <div>
+          {title && <h3 className="text-sm font-semibold">{title}</h3>}
+          {description && <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{description}</p>}
+        </div>
+      )}
       <div className="space-y-2 rounded-xl bg-slate-900/[0.03] p-4 dark:bg-white/[0.03]">{children}</div>
     </section>
   );

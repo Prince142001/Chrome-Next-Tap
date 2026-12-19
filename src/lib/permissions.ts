@@ -1,6 +1,6 @@
 import { isExtension } from './chrome';
 
-type Permission = chrome.runtime.ManifestPermissions;
+type Permission = chrome.runtime.ManifestPermission;
 
 export const hasPermissions = (permissions: string[]): Promise<boolean> =>
   isExtension ? chrome.permissions.contains({ permissions: permissions as Permission[] }) : Promise.resolve(false);

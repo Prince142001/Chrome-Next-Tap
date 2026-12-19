@@ -1,4 +1,4 @@
-import { Palette, Settings } from 'lucide-react';
+import { LayoutDashboard, Palette, Settings } from 'lucide-react';
 import { AppLauncher } from '@/components/AppLauncher/AppLauncher';
 import { IconButton } from '@/components/ui/IconButton';
 import { useUI } from '@/store/ui';
@@ -14,6 +14,9 @@ export function Header() {
         <span className="text-lg font-semibold tracking-tight">NexTab</span>
       </div>
       <nav className="flex items-center gap-1" aria-label="Toolbar">
+        <IconButton label="Widgets" onClick={() => openSettings('widgets')}>
+          <LayoutDashboard size={20} />
+        </IconButton>
         <IconButton label="Customize" onClick={() => openSettings('appearance')}>
           <Palette size={20} />
         </IconButton>

@@ -5,6 +5,7 @@ import { Clock } from '@/components/Clock/Clock';
 import { Header } from '@/components/Header/Header';
 import { SearchBar } from '@/components/SearchBar/SearchBar';
 import { SettingsPanel } from '@/components/Settings/SettingsPanel';
+import { WidgetRow } from '@/components/Widgets/WidgetRow';
 import { useApplyAppearance } from '@/hooks/useApplyAppearance';
 import { useSettings, type Layout } from '@/store/settings';
 
@@ -32,6 +33,7 @@ export default function App() {
           <BookmarkGrid />
         </div>
       </main>
+      <WidgetRow />
       <SettingsPanel />
     </div>
   );

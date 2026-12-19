@@ -26,6 +26,11 @@ npm run icons    # regenerate public/icons/*.png
 | `unlimitedStorage` | Room for custom icons and uploaded wallpapers (kept on-device) | Install |
 | `favicon` | Show site icons from Chrome's local cache (no external requests) | Install |
 | `bookmarks` (optional) | Import your Chrome bookmarks bar | Only when you click **Import from Chrome** |
+| `history` (optional) | *Recently visited* widget | When you turn that widget on (removed when you turn it off) |
+| `sessions`, `tabs` (optional) | *Recently closed* widget | When you turn that widget on (removed when you turn it off) |
+| `geolocation` (optional) | Weather for your current location | Only when you click **Use my current location** |
+
+Weather comes from [Open-Meteo](https://open-meteo.com) (free, no API key); only the chosen coordinates are sent.
 
 All data stays on your device.
 
@@ -33,6 +38,6 @@ All data stays on your device.
 
 - [x] **Phase 1 – Core:** new-tab override, clock & greeting, search engine selector, app launcher, shortcuts grid, light/dark/system theme
 - [x] **Phase 2 – Customization:** 8 built-in themes + saved custom themes, wallpapers / colors / gradients / uploads / random, accent, fonts, blur & opacity, layouts, clock styles, full settings panel, custom search engines, editable app launcher + pinned-apps dock, shortcut folders, search, pin, A–Z/manual sort, grid/list view, drag & drop, custom icons
-- [ ] **Phase 3 – Productivity:** to-do, notes, weather, recent history, recently closed tabs, Pomodoro
+- [x] **Phase 3 – Productivity:** optional widget row — weather (current, hourly, 5-day), to-do (priority, due dates), auto-saving notes with pins, Pomodoro, daily quote, recently visited, recently closed tabs/windows; live sync between open tabs
 - [ ] **Phase 4 – Advanced:** layout editor, profiles, sync, backup/restore
 - [ ] **Phase 5 – Publishing:** branding, privacy policy, store listing
