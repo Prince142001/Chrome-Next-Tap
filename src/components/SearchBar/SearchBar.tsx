@@ -9,7 +9,9 @@ import { useUI } from '@/store/ui';
 
 export function SearchBar() {
   const { searchEngineId, customEngines, searchNewTab, update } = useSettings();
-  const dev = useSettings((s) => s.appearance.skin === 'developer');
+  const skin = useSettings((s) => s.appearance.skin);
+  const dev = skin !== 'default';
+  const hacker = skin === 'hacker';
   const openSettings = useUI((s) => s.openSettings);
   const engine = getEngine(searchEngineId, customEngines);
   const [query, setQuery] = useState('');
@@ -101,7 +103,7 @@ export function SearchBar() {
 
       {dev && (
         <span aria-hidden className="pl-2 font-mono text-lg font-semibold text-accent select-none">
-          ❯
+          {hacker ? '$' : '❯'}
         </span>
       )}
       <input
@@ -117,7 +119,7 @@ export function SearchBar() {
         type="text"
         autoComplete="off"
         spellCheck={false}
-        placeholder={dev ? `search ${engine.name.toLowerCase()} or open a url…` : `Search ${engine.name} or type a URL`}
+        placeholder={hacker ? `query --engine=${engine.name.toLowerCase()} <terms|url>` : dev ? `search ${engine.name.toLowerCase()} or open a url…` : `Search ${engine.name} or type a URL`}
         aria-label="Search"
         className={`h-12 min-w-0 flex-1 bg-transparent outline-none placeholder:text-slate-400 ${dev ? 'px-2 font-mono text-base' : 'px-3 text-lg'}`}
       />

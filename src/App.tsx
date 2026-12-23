@@ -88,7 +88,7 @@ export default function App() {
   const showDock = useSettings((s) => s.showDock);
   const hasPinned = useApps((s) => s.apps.some((a) => a.pinned));
   const dockVisible = showDock && hasPinned;
-  const statusBar = useSettings((s) => s.appearance.skin === 'developer');
+  const statusBar = useSettings((s) => s.appearance.skin !== 'default');
   const padding = dockVisible ? (statusBar ? 'pb-32' : 'pb-24') : statusBar ? 'pb-10' : '';
 
   return (

@@ -106,9 +106,9 @@ const CodeBlock = memo(function CodeBlock() {
 });
 
 /** "Code" wallpaper: editor grid, soft accent glow and slowly scrolling source in the background. */
-export function CodeBackdrop({ dark, terminal = false }: { dark: boolean; terminal?: boolean }) {
+export function CodeBackdrop({ dark }: { dark: boolean }) {
   return (
-    <div className={`code-backdrop absolute inset-0 ${dark ? 'is-dark' : 'is-light'} ${terminal ? 'is-terminal' : ''}`}>
+    <div className={`code-backdrop absolute inset-0 ${dark ? 'is-dark' : 'is-light'}`}>
       <div className="code-grid absolute inset-0" />
       <div className="code-glow absolute inset-0" />
       <div className="code-source">
@@ -117,7 +117,6 @@ export function CodeBackdrop({ dark, terminal = false }: { dark: boolean; termin
           <CodeBlock />
         </div>
       </div>
-      {terminal && <div className="code-scanlines absolute inset-0" />}
       <div className="code-vignette absolute inset-0" />
     </div>
   );

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "NexTab - Custom New Tab",
   "short_name": "NexTab",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Your Browser, Your Space. A fast, customizable new tab with search, shortcuts, apps and themes.",
   "minimum_chrome_version": "104",
   "permissions": ["storage", "unlimitedStorage", "favicon"],

@@ -6,7 +6,10 @@ import { useImageUrl } from '@/hooks/useImageUrl';
 import { useResolvedDark } from '@/hooks/useResolvedDark';
 import { useSettings } from '@/store/settings';
 import { CodeBackdrop } from './CodeBackdrop';
+import { CreatorBackdrop } from './CreatorBackdrop';
+import { HackerBackdrop } from './HackerBackdrop';
 import { NeonBackdrop } from './NeonBackdrop';
+import { StudioBackdrop } from './StudioBackdrop';
 
 /** Base colour + three aurora colours for each part of the day. */
 const PALETTES: Record<'light' | 'dark', Record<DayPhase, [string, string, string, string]>> = {
@@ -63,7 +66,9 @@ function Layer({ bg, dark }: { bg: BackgroundValue; dark: boolean }) {
       const w = getWallpaper(bg.id);
       if (w.animated === 'living') return <LivingBackdrop dark={dark} />;
       if (w.animated === 'code') return <CodeBackdrop dark={dark} />;
-      if (w.animated === 'terminal') return <CodeBackdrop dark={dark} terminal />;
+      if (w.animated === 'hacker') return <HackerBackdrop dark={dark} />;
+      if (w.animated === 'studio') return <StudioBackdrop dark={dark} />;
+      if (w.animated === 'creator') return <CreatorBackdrop dark={dark} />;
       if (w.animated === 'neon') return <NeonBackdrop dark={dark} />;
       return <div className="absolute inset-0" style={{ background: w.css }} />;
     }

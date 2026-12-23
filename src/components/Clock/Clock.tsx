@@ -96,7 +96,9 @@ export function Clock() {
   const now = useNow();
   const { userName, clock24h, showSeconds, clockStyle, showGreeting, showDate, layout } = useSettings();
   const clockMotion = useSettings((s) => s.appearance.motion.clock);
-  const dev = useSettings((s) => s.appearance.skin === 'developer');
+  const skin = useSettings((s) => s.appearance.skin);
+  const dev = skin === 'developer';
+  const hacker = skin === 'hacker';
   const { time, dayPeriod } = formatTime(now, clock24h, showSeconds);
   const date = now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
   const name = userName.trim();
@@ -120,7 +122,14 @@ export function Clock() {
           )}
         </p>
       )}
-      {showGreeting && !dev && (
+      {showGreeting && hacker && (
+        <p className={`font-mono tracking-[0.18em] text-accent uppercase phosphor ${compact ? 'mb-1 text-xs' : 'mb-3 text-sm sm:text-base'}`}>
+          <span className="opacity-60">root@nextab:~$ </span>
+          {greeting.text}
+          {name && <>, {name}</>}
+        </p>
+      )}
+      {showGreeting && !dev && !hacker && (
         <p className={`flex items-center gap-2 font-medium ${compact ? 'mb-1 text-base' : 'mb-2 text-lg sm:text-xl'}`}>
           <GreetingIcon size={compact ? 16 : 20} className="text-accent" />
           <span>
@@ -137,9 +146,10 @@ export function Clock() {
         <time
           dateTime={now.toISOString()}
           aria-label={dayPeriod ? `${time} ${dayPeriod}` : time}
-          className={`tabular-nums ${size} ${CLOCK_STYLE_CLASS[clockStyle]}`}
+          className={`whitespace-nowrap tabular-nums ${size} ${CLOCK_STYLE_CLASS[clockStyle]} ${hacker ? 'phosphor text-accent' : ''}`}
         >
           <RollingTime text={time} mode={clockMotion} />
+          {hacker && <span aria-hidden className="caret-blink ml-[0.08em] inline-block h-[0.74em] w-[0.2em] bg-accent/80 align-[-0.04em] phosphor" />}
           {dev && <span aria-hidden className="caret-blink ml-[0.06em] inline-block h-[0.78em] w-[0.1em] bg-accent align-[-0.02em]" />}
         </time>
         {dayPeriod && (
@@ -151,7 +161,12 @@ export function Clock() {
           <span className="text-accent">❯</span> {now.toLocaleDateString(undefined, { weekday: 'short' }).toLowerCase()} {isoDate(now)}
         </p>
       )}
-      {showDate && !dev && (
+      {showDate && hacker && (
+        <p className="mt-3 font-mono text-xs tracking-[0.2em] text-accent/70 uppercase">
+          sys.date {isoDate(now)} <span className="opacity-60">//</span> {now.toLocaleDateString(undefined, { weekday: 'short' })}
+        </p>
+      )}
+      {showDate && !dev && !hacker && (
         <p className="mt-3 text-xs font-medium tracking-[0.2em] text-slate-500 uppercase dark:text-slate-400">{date}</p>
       )}
     </section>

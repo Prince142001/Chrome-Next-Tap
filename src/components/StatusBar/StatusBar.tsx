@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CheckSquare, CloudSun, Terminal, Timer, Wifi, WifiOff } from 'lucide-react';
+import { CheckSquare, CloudSun, ShieldCheck, Terminal, Timer, Wifi, WifiOff } from 'lucide-react';
 import { useNow } from '@/hooks/useNow';
 import { formatDuration, isoWeek, utcOffset } from '@/lib/time';
 import { usePomodoro } from '@/store/pomodoro';
@@ -30,7 +30,9 @@ const item = 'flex items-center gap-1.5 px-2.5 h-full whitespace-nowrap';
 
 /** Editor-style status bar along the bottom edge (Developer interface style only). */
 export function StatusBar() {
-  const dev = useSettings((s) => s.appearance.skin === 'developer');
+  const skin = useSettings((s) => s.appearance.skin);
+  const dev = skin !== 'default';
+  const hacker = skin === 'hacker';
   const openSettings = useUI((s) => s.openSettings);
   const enabled = useWidgets((s) => s.enabled);
   const openTodos = useTodos((s) => s.todos.filter((t) => !t.done).length);
@@ -47,7 +49,7 @@ export function StatusBar() {
   return (
     <footer
       aria-label="Status bar"
-      className="glass-strong fixed inset-x-0 bottom-0 z-30 flex h-7 items-stretch justify-between border-x-0 border-b-0 font-mono text-[11px] text-slate-600 dark:text-slate-400"
+      className={`glass-strong fixed inset-x-0 bottom-0 z-30 flex h-7 items-stretch justify-between border-x-0 border-b-0 font-mono text-[11px] text-slate-600 dark:text-slate-400 ${hacker ? 'tracking-wider uppercase' : ''}`}
     >
       <div className="flex items-stretch">
         <button
@@ -56,11 +58,11 @@ export function StatusBar() {
           title="Customize"
           className="flex items-center gap-1.5 bg-accent px-3 font-semibold text-slate-950 transition hover:brightness-110"
         >
-          <Terminal size={12} strokeWidth={2.5} /> nextab
+          {hacker ? <ShieldCheck size={12} strokeWidth={2.5} /> : <Terminal size={12} strokeWidth={2.5} />} {hacker ? 'ROOT' : 'nextab'}
         </button>
         <span className={item} title={online ? 'Online' : 'Offline'}>
           {online ? <Wifi size={12} className="text-accent" /> : <WifiOff size={12} className="text-red-400" />}
-          {online ? 'online' : 'offline'}
+          {hacker ? (online ? 'link: secure' : 'link: down') : online ? 'online' : 'offline'}
         </span>
         {enabled.todo && (
           <span className={item} title="Open tasks">

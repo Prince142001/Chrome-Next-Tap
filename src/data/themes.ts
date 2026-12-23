@@ -1,7 +1,7 @@
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type Layout = 'center' | 'left' | 'compact' | 'split' | 'zen';
 /** Interface style: "developer" adds editor-like details (status bar, file tabs, prompt, cursor). */
-export type Skin = 'default' | 'developer';
+export type Skin = 'default' | 'developer' | 'hacker';
 
 export interface Motion {
   /** Drift speed of the animated "Living" background. */
@@ -141,17 +141,17 @@ export const BUILT_IN_THEMES: Theme[] = [
     grain: false,
     skin: 'developer',
   }, 'For developers'),
-  theme('terminal', 'Terminal', {
+  theme('terminal', 'Hacker', {
     mode: 'dark',
     background: { type: 'preset', id: 'terminal' },
     accent: '#22c55e',
-    surface: '#020a04',
-    surfaceOpacity: 74,
-    blur: 8,
+    surface: '#010801',
+    surfaceOpacity: 80,
+    blur: 6,
     overlay: 0,
     font: 'jetbrains',
     grain: false,
-    skin: 'developer',
+    skin: 'hacker',
   }, 'For hackers'),
   theme('studio', 'Studio', {
     mode: 'dark',

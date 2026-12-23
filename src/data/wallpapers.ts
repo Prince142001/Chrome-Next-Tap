@@ -6,7 +6,7 @@ export interface Wallpaper {
   /** CSS `background` value (for animated wallpapers, only used as the small preview). */
   css: string;
   /** Rendered live instead of `css`: the time-of-day aurora, or the code-editor backdrop. Both adapt to light/dark. */
-  animated?: 'living' | 'code' | 'terminal' | 'neon';
+  animated?: 'living' | 'code' | 'hacker' | 'neon' | 'studio' | 'creator';
 }
 
 const mesh = (base: string, ...spots: [string, number, number][]) =>
@@ -30,9 +30,9 @@ export const WALLPAPERS: Wallpaper[] = [
   },
   {
     id: 'terminal',
-    name: 'Terminal',
+    name: 'Hacker',
     tone: 'dark',
-    animated: 'terminal',
+    animated: 'hacker',
     css: `repeating-linear-gradient(0deg, #00000059 0 1px, transparent 1px 3px), radial-gradient(at 50% 40%, #22c55e40 0, transparent 60%), #020702`,
   },
   {
@@ -46,13 +46,15 @@ export const WALLPAPERS: Wallpaper[] = [
     id: 'studio',
     name: 'Studio',
     tone: 'dark',
+    animated: 'studio',
     css: `radial-gradient(#ffffff1a 1px, transparent 1.5px) 0 0 / 22px 22px, ${mesh('#111114', ['#f97316aa', 12, 18], ['#8b5cf6aa', 88, 12], ['#06b6d4aa', 80, 88], ['#ec4899aa', 18, 92])}`,
   },
   {
     id: 'creator',
     name: 'Creator',
     tone: 'dark',
-    css: mesh('#0c0c0c', ['#dc262680', 50, 0], ['#f9731640', 95, 100], ['#7f1d1d70', 0, 100]),
+    animated: 'creator',
+    css: `linear-gradient(90deg, transparent 32.8%, #ffffff22 33% 33.3%, transparent 33.5% 66.5%, #ffffff22 66.7% 67%, transparent 67.2%), linear-gradient(transparent 32.8%, #ffffff22 33% 33.3%, transparent 33.5% 66.5%, #ffffff22 66.7% 67%, transparent 67.2%), ${mesh('#0a0a0a', ['#ef4444aa', 15, 25], ['#f97316aa', 85, 10], ['#db2777aa', 85, 85])}`,
   },
   {
     id: 'blossom',

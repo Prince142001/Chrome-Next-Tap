@@ -13,7 +13,7 @@ const RANGE = 140;
 export function Dock() {
   const showDock = useSettings((s) => s.showDock);
   const magnify = useSettings((s) => s.appearance.animations && s.appearance.motion.magnify);
-  const aboveStatusBar = useSettings((s) => s.appearance.skin === 'developer');
+  const aboveStatusBar = useSettings((s) => s.appearance.skin !== 'default');
   const pinned = useApps((s) => s.apps).filter((a) => a.pinned);
   const openSettings = useUI((s) => s.openSettings);
   const ref = useRef<HTMLElement>(null);

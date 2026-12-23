@@ -14,7 +14,9 @@ interface Props {
 }
 
 export function WidgetCard({ title, icon: Icon, file, meta, actions, children }: Props) {
-  const dev = useSettings((s) => s.appearance.skin === 'developer') && !!file;
+  const skin = useSettings((s) => s.appearance.skin);
+  const dev = skin !== 'default' && !!file;
+  const hacker = skin === 'hacker';
 
   return (
     <section aria-label={title} data-spotlight className="glass flex max-h-[26rem] min-h-44 flex-col rounded-3xl">
@@ -22,7 +24,7 @@ export function WidgetCard({ title, icon: Icon, file, meta, actions, children }:
         <header className="mb-2 flex items-center gap-2 border-b border-(--surface-border) py-1.5 pr-3 pl-3.5">
           <Icon size={13} className="text-accent" />
           <h2 className="flex min-w-0 flex-1 items-baseline gap-2 font-mono text-xs">
-            <span className="truncate">{file}</span>
+            <span className={`truncate ${hacker ? 'tracking-widest text-accent uppercase' : ''}`}>{hacker ? `[ ${file} ]` : file}</span>
             {meta && <span className="truncate text-slate-500 dark:text-slate-400">{meta}</span>}
           </h2>
           <div className="-mr-1.5 flex items-center">{actions}</div>

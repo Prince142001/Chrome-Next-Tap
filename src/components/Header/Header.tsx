@@ -7,13 +7,18 @@ import { ThemeToggle } from './ThemeToggle';
 
 export function Header() {
   const openSettings = useUI((s) => s.openSettings);
-  const dev = useSettings((s) => s.appearance.skin === 'developer');
+  const skin = useSettings((s) => s.appearance.skin);
+  const dev = skin === 'developer';
 
   return (
     <header className="reveal relative z-30 flex items-center justify-between px-4 py-4 sm:px-6">
       <div className="flex items-center gap-2.5 select-none">
         <img src="./icons/icon48.png" alt="" width={30} height={30} className="rounded-lg shadow-lg shadow-accent/30" />
-        {dev ? (
+        {skin === 'hacker' ? (
+          <span className="phosphor font-mono text-sm font-medium tracking-widest text-accent uppercase">
+            root@nextab<span className="text-slate-400">:~#</span>
+          </span>
+        ) : dev ? (
           <span className="font-mono text-base font-medium">
             <span className="text-accent">~/</span>nextab
           </span>

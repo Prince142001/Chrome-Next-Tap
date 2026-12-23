@@ -429,7 +429,7 @@ export function AppearanceSection() {
 
       <Group
         title="Interface style"
-        description="Developer adds an editor feel: a status bar, file-tab widget headers, a shell prompt in search and a blinking cursor."
+        description="Developer adds an editor feel (status bar, file-tab widgets, shell prompt, blinking cursor). Hacker goes further: sharp corners, phosphor glow, a root prompt and a block cursor."
       >
         <Segmented<Skin>
           label="Interface style"
@@ -438,6 +438,7 @@ export function AppearanceSection() {
           options={[
             { value: 'default', label: 'Default' },
             { value: 'developer', label: 'Developer' },
+            { value: 'hacker', label: 'Hacker' },
           ]}
         />
       </Group>
