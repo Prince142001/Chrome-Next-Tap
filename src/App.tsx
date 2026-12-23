@@ -21,8 +21,10 @@ function Main({ layout }: { layout: Layout }) {
       <Clock />
     </div>
   );
+  // Raised above the shortcuts/widgets: each .reveal wrapper is its own stacking context,
+  // so without this the engine dropdown would render underneath the blocks that follow it.
   const search = (
-    <div className="reveal w-full" style={stagger(2)}>
+    <div className="reveal relative z-20 w-full" style={stagger(2)}>
       <SearchBar />
     </div>
   );

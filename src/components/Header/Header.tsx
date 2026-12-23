@@ -10,7 +10,7 @@ export function Header() {
   const dev = useSettings((s) => s.appearance.skin === 'developer');
 
   return (
-    <header className="reveal relative z-20 flex items-center justify-between px-4 py-4 sm:px-6">
+    <header className="reveal relative z-30 flex items-center justify-between px-4 py-4 sm:px-6">
       <div className="flex items-center gap-2.5 select-none">
         <img src="./icons/icon48.png" alt="" width={30} height={30} className="rounded-lg shadow-lg shadow-accent/30" />
         {dev ? (

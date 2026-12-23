@@ -69,7 +69,10 @@ function ThemeCard({ theme, active, onApply, onDelete }: { theme: Theme; active:
             </span>
           )}
         </div>
-        <div className="truncate px-2 py-1.5 text-xs font-medium">{theme.name}</div>
+        <div className="px-2 py-1.5">
+          <div className="truncate text-xs font-medium">{theme.name}</div>
+          {theme.tagline && <div className="truncate text-[10px] text-slate-500 dark:text-slate-400">{theme.tagline}</div>}
+        </div>
       </button>
       {onDelete && (
         <button
@@ -85,6 +88,10 @@ function ThemeCard({ theme, active, onApply, onDelete }: { theme: Theme; active:
     </div>
   );
 }
+
+const ThemeHeading = ({ children }: { children: string }) => (
+  <p className="pt-1 text-[11px] font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400">{children}</p>
+);
 
 function ThemeGallery() {
   const { appearance, layout, savedThemes, applyTheme, saveTheme, deleteTheme } = useSettings();
@@ -106,20 +113,34 @@ function ThemeGallery() {
       title="Themes"
       description="Built-in themes change colours only. “Save current look” stores colours, layout and motion together, so one click brings the whole look back."
     >
+      <ThemeHeading>Classic</ThemeHeading>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {BUILT_IN_THEMES.map((t) => (
+        {BUILT_IN_THEMES.filter((t) => !t.tagline).map((t) => (
           <ThemeCard key={t.id} theme={t} active={isActive(t)} onApply={() => applyTheme(t)} />
         ))}
-        {savedThemes.map((t) => (
-          <ThemeCard
-            key={t.id}
-            theme={t}
-            active={isActive(t)}
-            onApply={() => applyTheme(t)}
-            onDelete={() => deleteTheme(t.id)}
-          />
+      </div>
+      <ThemeHeading>Made for you</ThemeHeading>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {BUILT_IN_THEMES.filter((t) => t.tagline).map((t) => (
+          <ThemeCard key={t.id} theme={t} active={isActive(t)} onApply={() => applyTheme(t)} />
         ))}
       </div>
+      {savedThemes.length > 0 && (
+        <>
+          <ThemeHeading>Your themes</ThemeHeading>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {savedThemes.map((t) => (
+              <ThemeCard
+                key={t.id}
+                theme={t}
+                active={isActive(t)}
+                onApply={() => applyTheme(t)}
+                onDelete={() => deleteTheme(t.id)}
+              />
+            ))}
+          </div>
+        </>
+      )}
       {naming ? (
         <form onSubmit={onSave} className="flex gap-2 pt-1">
           <input

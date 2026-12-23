@@ -41,5 +41,6 @@ All data stays on your device.
 - [x] **Phase 3 – Productivity:** optional widget row — weather (current, hourly, 5-day), to-do (priority, due dates), auto-saving notes with pins, Pomodoro, daily quote, recently visited, recently closed tabs/windows; live sync between open tabs
 - [x] **Redesign:** living time-of-day aurora, rolling/flip/fade clock, magnifying dock, layout gallery (center, left, compact, split, zen) and motion presets
 - [x] **Developer theme:** JetBrains Mono, animated code wallpaper, and a *Developer* interface style — editor status bar (online, open tasks, focus timer, weather, UTC offset, ISO week), file-tab widget headers, shell-prompt search and a blinking cursor
+- [x] **Vibe themes:** Terminal (hackers, CRT scanlines), Studio (designers), Creator (YouTubers), Neon Arcade (gamers, animated grid), Blossom (soft pink)
 - [ ] **Phase 4 – Advanced:** layout editor, profiles, sync, backup/restore
 - [ ] **Phase 5 – Publishing:** branding, privacy policy, store listing

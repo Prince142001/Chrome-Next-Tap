@@ -54,6 +54,8 @@ export interface Theme {
   layout?: Layout;
   /** Built-in themes only change colours — they keep your layout and motion. */
   builtIn?: boolean;
+  /** Who a built-in "vibe" theme is made for, shown under its name. */
+  tagline?: string;
 }
 
 export const DEFAULT_APPEARANCE: Appearance = {
@@ -72,11 +74,12 @@ export const DEFAULT_APPEARANCE: Appearance = {
   motion: DEFAULT_MOTION,
 };
 
-const theme = (id: string, name: string, patch: Partial<Appearance>): Theme => ({
+const theme = (id: string, name: string, patch: Partial<Appearance>, tagline?: string): Theme => ({
   id,
   name,
   appearance: { ...DEFAULT_APPEARANCE, ...patch },
   builtIn: true,
+  ...(tagline ? { tagline } : {}),
 });
 
 export const BUILT_IN_THEMES: Theme[] = [
@@ -137,7 +140,61 @@ export const BUILT_IN_THEMES: Theme[] = [
     font: 'jetbrains',
     grain: false,
     skin: 'developer',
-  }),
+  }, 'For developers'),
+  theme('terminal', 'Terminal', {
+    mode: 'dark',
+    background: { type: 'preset', id: 'terminal' },
+    accent: '#22c55e',
+    surface: '#020a04',
+    surfaceOpacity: 74,
+    blur: 8,
+    overlay: 0,
+    font: 'jetbrains',
+    grain: false,
+    skin: 'developer',
+  }, 'For hackers'),
+  theme('studio', 'Studio', {
+    mode: 'dark',
+    background: { type: 'preset', id: 'studio' },
+    accent: '#f97316',
+    surface: '#18181b',
+    surfaceOpacity: 55,
+    blur: 24,
+    overlay: 0,
+    font: 'grotesk',
+  }, 'For designers'),
+  theme('creator', 'Creator', {
+    mode: 'dark',
+    background: { type: 'preset', id: 'creator' },
+    accent: '#ef4444',
+    surface: '#121212',
+    surfaceOpacity: 72,
+    blur: 16,
+    overlay: 0,
+    font: 'poppins',
+    grain: false,
+  }, 'For YouTubers'),
+  theme('arcade', 'Neon Arcade', {
+    mode: 'dark',
+    background: { type: 'preset', id: 'neon' },
+    accent: '#22d3ee',
+    surface: '#12062a',
+    surfaceOpacity: 62,
+    blur: 18,
+    overlay: 0,
+    font: 'grotesk',
+    grain: false,
+  }, 'For gamers'),
+  theme('blossom', 'Blossom', {
+    mode: 'light',
+    background: { type: 'preset', id: 'blossom' },
+    accent: '#ec4899',
+    surface: '#fff5fa',
+    surfaceOpacity: 62,
+    blur: 22,
+    overlay: 0,
+    font: 'poppins',
+  }, 'Soft pink'),
 ];
 
 export const ACCENT_SWATCHES = ['#6366f1', '#3b82f6', '#06b6d4', '#10b981', '#84cc16', '#f59e0b', '#f97316', '#ef4444', '#ec4899', '#a855f7', '#111827'];

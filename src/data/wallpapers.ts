@@ -6,7 +6,7 @@ export interface Wallpaper {
   /** CSS `background` value (for animated wallpapers, only used as the small preview). */
   css: string;
   /** Rendered live instead of `css`: the time-of-day aurora, or the code-editor backdrop. Both adapt to light/dark. */
-  animated?: 'living' | 'code';
+  animated?: 'living' | 'code' | 'terminal' | 'neon';
 }
 
 const mesh = (base: string, ...spots: [string, number, number][]) =>
@@ -27,6 +27,38 @@ export const WALLPAPERS: Wallpaper[] = [
     tone: 'dark',
     animated: 'code',
     css: `radial-gradient(at 15% 10%, #34d39933 0, transparent 50%), repeating-linear-gradient(0deg, #ffffff0d 0 1px, transparent 1px 12px), repeating-linear-gradient(90deg, #ffffff0d 0 1px, transparent 1px 12px), #0b0e14`,
+  },
+  {
+    id: 'terminal',
+    name: 'Terminal',
+    tone: 'dark',
+    animated: 'terminal',
+    css: `repeating-linear-gradient(0deg, #00000059 0 1px, transparent 1px 3px), radial-gradient(at 50% 40%, #22c55e40 0, transparent 60%), #020702`,
+  },
+  {
+    id: 'neon',
+    name: 'Neon',
+    tone: 'dark',
+    animated: 'neon',
+    css: `linear-gradient(#22d3ee55 1px, transparent 1px) 0 0 / 14px 10px, linear-gradient(90deg, #ec489955 1px, transparent 1px) 0 0 / 14px 10px, radial-gradient(at 50% 55%, #ec489999 0, transparent 45%), linear-gradient(#0a0118, #2d0a4e)`,
+  },
+  {
+    id: 'studio',
+    name: 'Studio',
+    tone: 'dark',
+    css: `radial-gradient(#ffffff1a 1px, transparent 1.5px) 0 0 / 22px 22px, ${mesh('#111114', ['#f97316aa', 12, 18], ['#8b5cf6aa', 88, 12], ['#06b6d4aa', 80, 88], ['#ec4899aa', 18, 92])}`,
+  },
+  {
+    id: 'creator',
+    name: 'Creator',
+    tone: 'dark',
+    css: mesh('#0c0c0c', ['#dc262680', 50, 0], ['#f9731640', 95, 100], ['#7f1d1d70', 0, 100]),
+  },
+  {
+    id: 'blossom',
+    name: 'Blossom',
+    tone: 'light',
+    css: mesh('#fff1f6', ['#f9a8d4', 10, 15], ['#fbcfe8', 90, 20], ['#f5d0fe', 75, 90], ['#fecdd3', 15, 85]),
   },
   { id: 'aurora', name: 'Aurora', tone: 'dark', css: mesh('#0b1023', ['#22d3ee', 15, 20], ['#a78bfa', 80, 10], ['#f472b6', 75, 85], ['#34d399', 10, 90]) },
   { id: 'midnight', name: 'Midnight', tone: 'dark', css: mesh('#020617', ['#1e3a8a', 20, 10], ['#1d4ed8', 90, 30], ['#0f172a', 50, 100]) },
