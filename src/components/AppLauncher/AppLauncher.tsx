@@ -66,7 +66,7 @@ export function AppLauncher() {
   return (
     <div ref={ref} className="relative">
       <IconButton label="Apps" active={open} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <LayoutGrid size={20} />
+        <LayoutGrid size={18} />
       </IconButton>
 
       {open && (

@@ -68,7 +68,7 @@ function ClosedList() {
 export function ClosedTabsWidget() {
   const meta = getWidgetMeta('closed');
   return (
-    <WidgetCard title="Recently closed" icon={RotateCcw}>
+    <WidgetCard title="Recently closed" file="closed-tabs.log" icon={RotateCcw}>
       <PermissionGate permissions={meta.permissions!} note={meta.permissionNote!}>
         <ClosedList />
       </PermissionGate>

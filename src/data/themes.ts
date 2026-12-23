@@ -1,4 +1,22 @@
 export type ThemeMode = 'light' | 'dark' | 'system';
+export type Layout = 'center' | 'left' | 'compact' | 'split' | 'zen';
+/** Interface style: "developer" adds editor-like details (status bar, file tabs, prompt, cursor). */
+export type Skin = 'default' | 'developer';
+
+export interface Motion {
+  /** Drift speed of the animated "Living" background. */
+  background: 'off' | 'slow' | 'normal' | 'fast';
+  /** How clock digits change. */
+  clock: 'roll' | 'flip' | 'fade' | 'none';
+  /** How the page appears when a tab opens. */
+  entrance: 'rise' | 'zoom' | 'blur' | 'none';
+  /** Cursor spotlight glow + tile lift. */
+  hover: boolean;
+  /** Dock icons grow under the cursor. */
+  magnify: boolean;
+}
+
+export const DEFAULT_MOTION: Motion = { background: 'normal', clock: 'roll', entrance: 'rise', hover: true, magnify: true };
 
 export type Background =
   | { type: 'preset'; id: string }
@@ -22,12 +40,20 @@ export interface Appearance {
   overlay: number;
   font: string;
   animations: boolean;
+  /** Subtle film-grain texture over the background. */
+  grain: boolean;
+  skin: Skin;
+  motion: Motion;
 }
 
 export interface Theme {
   id: string;
   name: string;
   appearance: Appearance;
+  /** Saved themes also remember the layout. */
+  layout?: Layout;
+  /** Built-in themes only change colours — they keep your layout and motion. */
+  builtIn?: boolean;
 }
 
 export const DEFAULT_APPEARANCE: Appearance = {
@@ -41,12 +67,16 @@ export const DEFAULT_APPEARANCE: Appearance = {
   overlay: 10,
   font: 'inter',
   animations: true,
+  grain: true,
+  skin: 'default',
+  motion: DEFAULT_MOTION,
 };
 
 const theme = (id: string, name: string, patch: Partial<Appearance>): Theme => ({
   id,
   name,
   appearance: { ...DEFAULT_APPEARANCE, ...patch },
+  builtIn: true,
 });
 
 export const BUILT_IN_THEMES: Theme[] = [
@@ -61,6 +91,7 @@ export const BUILT_IN_THEMES: Theme[] = [
     blur: 0,
     overlay: 0,
     accent: '#22d3ee',
+    grain: false,
   }),
   theme('midnight', 'Midnight blue', {
     mode: 'dark',
@@ -85,6 +116,7 @@ export const BUILT_IN_THEMES: Theme[] = [
     overlay: 0,
     accent: '#111827',
     font: 'system',
+    grain: false,
   }),
   theme('glass', 'Glassmorphism', {
     mode: 'dark',
@@ -94,8 +126,70 @@ export const BUILT_IN_THEMES: Theme[] = [
     overlay: 0,
     accent: '#a78bfa',
   }),
+  theme('developer', 'Developer', {
+    mode: 'dark',
+    background: { type: 'preset', id: 'code' },
+    accent: '#34d399',
+    surface: '#0d1117',
+    surfaceOpacity: 78,
+    blur: 12,
+    overlay: 0,
+    font: 'jetbrains',
+    grain: false,
+    skin: 'developer',
+  }),
 ];
 
 export const ACCENT_SWATCHES = ['#6366f1', '#3b82f6', '#06b6d4', '#10b981', '#84cc16', '#f59e0b', '#f97316', '#ef4444', '#ec4899', '#a855f7', '#111827'];
 
-export const sameAppearance = (a: Appearance, b: Appearance) => JSON.stringify(a) === JSON.stringify(b);
+/** Fills in options added in later versions (older saved themes lack them). */
+export function normalizeAppearance(a: Partial<Appearance>): Appearance {
+  return { ...DEFAULT_APPEARANCE, ...a, motion: { ...DEFAULT_MOTION, ...a.motion } };
+}
+
+/** JSON with sorted keys, so key order never affects comparisons. */
+const stable = (v: unknown) =>
+  JSON.stringify(v, (_, x) =>
+    x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b))) : x,
+  );
+
+/** Is this theme the one currently applied? Built-ins compare colours only. */
+export function matchesTheme(t: Theme, current: Appearance, layout: Layout): boolean {
+  if (t.builtIn) {
+    const { motion, animations, ...theirs } = normalizeAppearance(t.appearance);
+    const { motion: m2, animations: a2, ...ours } = normalizeAppearance(current);
+    return stable(theirs) === stable(ours);
+  }
+  return stable(normalizeAppearance(t.appearance)) === stable(normalizeAppearance(current)) && (!t.layout || t.layout === layout);
+}
+
+export interface MotionPreset {
+  id: string;
+  name: string;
+  description: string;
+  motion: Motion;
+}
+
+export const MOTION_PRESETS: MotionPreset[] = [
+  { id: 'lively', name: 'Lively', description: 'Rolling clock, drifting aurora, glow on hover', motion: DEFAULT_MOTION },
+  {
+    id: 'calm',
+    name: 'Calm',
+    description: 'Slow drift, soft fades, nothing jumps',
+    motion: { background: 'slow', clock: 'fade', entrance: 'blur', hover: true, magnify: false },
+  },
+  {
+    id: 'playful',
+    name: 'Playful',
+    description: 'Flip clock, faster aurora, zoom-in entrance',
+    motion: { background: 'fast', clock: 'flip', entrance: 'zoom', hover: true, magnify: true },
+  },
+  {
+    id: 'still',
+    name: 'Still',
+    description: 'Nothing moves on its own',
+    motion: { background: 'off', clock: 'none', entrance: 'none', hover: false, magnify: false },
+  },
+];
+
+export const sameMotion = (a: Motion, b: Motion) => stable(a) === stable(b);

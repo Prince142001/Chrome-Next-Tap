@@ -13,6 +13,10 @@ export function useApplyAppearance() {
     const root = document.documentElement;
     root.classList.toggle('dark', dark);
     root.classList.toggle('no-anim', !a.animations);
+    root.classList.toggle('no-hover-fx', !a.motion.hover);
+    root.dataset.bgMotion = a.motion.background;
+    root.dataset.entrance = a.motion.entrance;
+    root.dataset.skin = a.skin;
     root.style.setProperty('--color-accent', a.accent);
     root.style.setProperty('--surface-alpha', String(a.surfaceOpacity / 100));
     root.style.setProperty('--surface-blur', `${a.blur}px`);

@@ -5,7 +5,7 @@ import { useBookmarks } from '@/store/bookmarks';
 const tab = (active: boolean) =>
   `shrink-0 rounded-full px-3 py-1 text-xs font-medium transition ${
     active
-      ? 'bg-accent text-white'
+      ? 'bg-accent text-white shadow-md shadow-accent/30'
       : 'text-slate-600 hover:bg-slate-900/5 dark:text-slate-300 dark:hover:bg-white/10'
   }`;
 

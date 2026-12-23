@@ -10,6 +10,7 @@ export const FONTS: FontOption[] = [
   { id: 'poppins', name: 'Poppins', stack: "'Poppins', ui-sans-serif, system-ui, sans-serif" },
   { id: 'grotesk', name: 'Space Grotesk', stack: "'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif" },
   { id: 'serif', name: 'Serif', stack: "Georgia, Cambria, 'Times New Roman', serif" },
+  { id: 'jetbrains', name: 'JetBrains Mono', stack: "'JetBrains Mono Variable', ui-monospace, Consolas, monospace" },
   { id: 'mono', name: 'Monospace', stack: "ui-monospace, 'Cascadia Code', Consolas, monospace" },
 ];
 

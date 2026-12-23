@@ -8,10 +8,11 @@ import { FONTS } from '@/data/fonts';
 import {
   ACCENT_SWATCHES,
   BUILT_IN_THEMES,
-  sameAppearance,
+  matchesTheme,
   type Appearance,
   type Background,
   type Theme,
+  type Skin,
   type ThemeMode,
 } from '@/data/themes';
 import { WALLPAPERS, getWallpaper } from '@/data/wallpapers';
@@ -23,13 +24,11 @@ import { normalizeUrl } from '@/lib/url';
 import { useSettings } from '@/store/settings';
 import { ColorField, Group } from '../parts';
 
-const DEFAULT_PREVIEW = 'linear-gradient(135deg, #e0e7ff, #f1f5f9 50%, #ede9fe)';
-
 /** CSS background used for small previews (images are handled separately). */
 function previewCss(bg: Background): string {
   switch (bg.type) {
     case 'preset':
-      return getWallpaper(bg.id).css ?? DEFAULT_PREVIEW;
+      return getWallpaper(bg.id).css;
     case 'color':
       return bg.color;
     case 'gradient':
@@ -88,10 +87,11 @@ function ThemeCard({ theme, active, onApply, onDelete }: { theme: Theme; active:
 }
 
 function ThemeGallery() {
-  const { appearance, savedThemes, applyTheme, saveTheme, deleteTheme } = useSettings();
+  const { appearance, layout, savedThemes, applyTheme, saveTheme, deleteTheme } = useSettings();
+  const isActive = (t: Theme) => matchesTheme(t, appearance, layout);
   const [naming, setNaming] = useState(false);
   const [name, setName] = useState('');
-  const matchesAny = [...BUILT_IN_THEMES, ...savedThemes].some((t) => sameAppearance(t.appearance, appearance));
+  const matchesAny = savedThemes.some(isActive);
 
   const onSave = (e: FormEvent) => {
     e.preventDefault();
@@ -102,17 +102,20 @@ function ThemeGallery() {
   };
 
   return (
-    <Group title="Themes" description="Pick a starting point, then fine-tune below. Save your own look to switch back any time.">
+    <Group
+      title="Themes"
+      description="Built-in themes change colours only. “Save current look” stores colours, layout and motion together, so one click brings the whole look back."
+    >
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {BUILT_IN_THEMES.map((t) => (
-          <ThemeCard key={t.id} theme={t} active={sameAppearance(t.appearance, appearance)} onApply={() => applyTheme(t.appearance)} />
+          <ThemeCard key={t.id} theme={t} active={isActive(t)} onApply={() => applyTheme(t)} />
         ))}
         {savedThemes.map((t) => (
           <ThemeCard
             key={t.id}
             theme={t}
-            active={sameAppearance(t.appearance, appearance)}
-            onApply={() => applyTheme(t.appearance)}
+            active={isActive(t)}
+            onApply={() => applyTheme(t)}
             onDelete={() => deleteTheme(t.id)}
           />
         ))}
@@ -313,15 +316,15 @@ function BackgroundPicker() {
               {WALLPAPERS.map((w) => (
                 <div key={w.id} className="space-y-1">
                   <Swatch
-                    css={w.css ?? DEFAULT_PREVIEW}
+                    css={w.css}
                     label={w.name}
                     active={!appearance.randomWallpaper && bg.type === 'preset' && bg.id === w.id}
                     onClick={() => {
-                      // Switch light/dark to match the wallpaper so text stays readable.
+                      // Switch light/dark to match static wallpapers so text stays readable (animated ones adapt).
                       updateAppearance({
                         background: { type: 'preset', id: w.id },
                         randomWallpaper: false,
-                        ...(w.css ? { mode: w.tone } : {}),
+                        ...(w.animated ? {} : { mode: w.tone }),
                       });
                     }}
                   />
@@ -403,6 +406,21 @@ export function AppearanceSection() {
         />
       </Group>
 
+      <Group
+        title="Interface style"
+        description="Developer adds an editor feel: a status bar, file-tab widget headers, a shell prompt in search and a blinking cursor."
+      >
+        <Segmented<Skin>
+          label="Interface style"
+          value={a.skin}
+          onChange={(skin) => set({ skin })}
+          options={[
+            { value: 'default', label: 'Default' },
+            { value: 'developer', label: 'Developer' },
+          ]}
+        />
+      </Group>
+
       <BackgroundPicker />
 
       <Group title="Accent color">
@@ -459,7 +477,7 @@ export function AppearanceSection() {
             </button>
           )}
         </div>
-        <Toggle label="Animations" checked={a.animations} onChange={(animations) => set({ animations })} />
+        <Toggle label="Film grain texture" checked={a.grain} onChange={(grain) => set({ grain })} />
       </Group>
     </>
   );

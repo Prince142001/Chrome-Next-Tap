@@ -9,6 +9,7 @@ import { useUI } from '@/store/ui';
 
 export function SearchBar() {
   const { searchEngineId, customEngines, searchNewTab, update } = useSettings();
+  const dev = useSettings((s) => s.appearance.skin === 'developer');
   const openSettings = useUI((s) => s.openSettings);
   const engine = getEngine(searchEngineId, customEngines);
   const [query, setQuery] = useState('');
@@ -47,7 +48,7 @@ export function SearchBar() {
   };
 
   return (
-    <form onSubmit={onSubmit} role="search" className="glass relative z-10 flex w-full items-center rounded-2xl p-1.5">
+    <form onSubmit={onSubmit} role="search" className="command-bar glass relative z-10 flex w-full items-center rounded-2xl p-2 transition-shadow duration-300">
       <div ref={menuRef} className="relative">
         <button
           type="button"
@@ -98,6 +99,11 @@ export function SearchBar() {
         )}
       </div>
 
+      {dev && (
+        <span aria-hidden className="pl-2 font-mono text-lg font-semibold text-accent select-none">
+          ❯
+        </span>
+      )}
       <input
         ref={inputRef}
         value={query}
@@ -111,9 +117,9 @@ export function SearchBar() {
         type="text"
         autoComplete="off"
         spellCheck={false}
-        placeholder={`Search ${engine.name} or type a URL`}
+        placeholder={dev ? `search ${engine.name.toLowerCase()} or open a url…` : `Search ${engine.name} or type a URL`}
         aria-label="Search"
-        className="h-11 min-w-0 flex-1 bg-transparent px-3 text-base outline-none placeholder:text-slate-400"
+        className={`h-12 min-w-0 flex-1 bg-transparent outline-none placeholder:text-slate-400 ${dev ? 'px-2 font-mono text-base' : 'px-3 text-lg'}`}
       />
 
       <kbd className="mr-2 hidden rounded-md border border-slate-900/10 px-1.5 py-0.5 text-xs text-slate-400 sm:block dark:border-white/10">
@@ -122,7 +128,7 @@ export function SearchBar() {
       <button
         type="submit"
         aria-label="Search"
-        className="grid size-11 place-items-center rounded-xl bg-accent text-white transition hover:brightness-110"
+        className="grid size-12 place-items-center rounded-xl bg-accent text-white shadow-lg shadow-accent/30 transition hover:scale-105 hover:brightness-110"
       >
         <Search size={18} />
       </button>

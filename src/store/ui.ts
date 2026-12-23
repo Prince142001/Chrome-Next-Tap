@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-export type SettingsSection = 'general' | 'appearance' | 'clock' | 'search' | 'shortcuts' | 'apps' | 'widgets' | 'about';
+export type SettingsSection = 'general' | 'appearance' | 'layout' | 'motion' | 'clock' | 'search' | 'shortcuts' | 'apps' | 'widgets' | 'about';
 
 interface UIState {
   settingsOpen: boolean;

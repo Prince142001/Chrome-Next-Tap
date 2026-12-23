@@ -11,6 +11,7 @@ export function QuoteWidget() {
   return (
     <WidgetCard
       title="Daily inspiration"
+      file="quote.txt"
       icon={Quote}
       actions={
         <button type="button" className={widgetIconButton} onClick={() => setOffset((o) => o + 1)} aria-label="Another quote" title="Another quote">

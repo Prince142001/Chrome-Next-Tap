@@ -13,7 +13,7 @@ export const IconButton = forwardRef<HTMLButtonElement, Props>(function IconButt
       type="button"
       aria-label={label}
       title={label}
-      className={`grid size-10 place-items-center rounded-full text-slate-600 transition hover:bg-slate-900/5 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white ${
+      className={`grid size-9 place-items-center rounded-full text-slate-600 transition hover:bg-slate-900/5 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white ${
         active ? 'bg-slate-900/5 text-slate-900 dark:bg-white/10 dark:text-white' : ''
       } ${className}`}
       {...rest}

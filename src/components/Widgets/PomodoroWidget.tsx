@@ -38,6 +38,7 @@ export function PomodoroWidget() {
   return (
     <WidgetCard
       title="Pomodoro"
+      file="focus.ts"
       icon={Timer}
       actions={
         <span className="pr-1.5 text-[11px] text-slate-500 dark:text-slate-400" title="Focus sessions until the long break">

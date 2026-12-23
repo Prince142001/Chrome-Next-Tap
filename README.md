@@ -39,5 +39,7 @@ All data stays on your device.
 - [x] **Phase 1 – Core:** new-tab override, clock & greeting, search engine selector, app launcher, shortcuts grid, light/dark/system theme
 - [x] **Phase 2 – Customization:** 8 built-in themes + saved custom themes, wallpapers / colors / gradients / uploads / random, accent, fonts, blur & opacity, layouts, clock styles, full settings panel, custom search engines, editable app launcher + pinned-apps dock, shortcut folders, search, pin, A–Z/manual sort, grid/list view, drag & drop, custom icons
 - [x] **Phase 3 – Productivity:** optional widget row — weather (current, hourly, 5-day), to-do (priority, due dates), auto-saving notes with pins, Pomodoro, daily quote, recently visited, recently closed tabs/windows; live sync between open tabs
+- [x] **Redesign:** living time-of-day aurora, rolling/flip/fade clock, magnifying dock, layout gallery (center, left, compact, split, zen) and motion presets
+- [x] **Developer theme:** JetBrains Mono, animated code wallpaper, and a *Developer* interface style — editor status bar (online, open tasks, focus timer, weather, UTC offset, ISO week), file-tab widget headers, shell-prompt search and a blinking cursor
 - [ ] **Phase 4 – Advanced:** layout editor, profiles, sync, backup/restore
 - [ ] **Phase 5 – Publishing:** branding, privacy policy, store listing

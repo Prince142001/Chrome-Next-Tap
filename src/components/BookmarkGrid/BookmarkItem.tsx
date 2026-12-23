@@ -26,12 +26,15 @@ export function BookmarkItem({ bookmark: b, view, sortable, onEdit }: Props) {
         title={b.url}
         draggable={false}
         onClick={(e) => shouldSuppressClick() && e.preventDefault()}
-        className="flex h-24 flex-col items-center justify-center gap-2 rounded-2xl px-2 text-center transition hover:bg-white/50 dark:hover:bg-white/10"
+        className="group/tile flex h-28 flex-col items-center justify-center gap-2.5 rounded-2xl px-2 text-center"
       >
-        <span className="glass grid size-12 place-items-center rounded-xl">
-          <SiteIcon url={b.url} icon={b.icon} size={28} />
+        <span
+          data-spotlight
+          className="glass grid size-14 place-items-center rounded-2xl transition duration-300 ease-out group-hover/tile:-translate-y-1 group-hover/tile:shadow-xl group-hover/tile:shadow-accent/25"
+        >
+          <SiteIcon url={b.url} icon={b.icon} size={30} className="transition duration-300 group-hover/tile:scale-110" />
         </span>
-        <span className="w-full truncate text-xs font-medium">{b.title}</span>
+        <span className="w-full truncate text-xs font-medium opacity-80 transition group-hover/tile:opacity-100">{b.title}</span>
       </a>
     ) : (
       <a
@@ -39,7 +42,8 @@ export function BookmarkItem({ bookmark: b, view, sortable, onEdit }: Props) {
         title={b.url}
         draggable={false}
         onClick={(e) => shouldSuppressClick() && e.preventDefault()}
-        className="glass flex items-center gap-3 rounded-xl py-2.5 pr-16 pl-3 transition hover:bg-white/50 dark:hover:bg-white/10"
+        data-spotlight
+        className="glass flex items-center gap-3 rounded-2xl py-2.5 pr-16 pl-3 transition hover:-translate-y-0.5"
       >
         <SiteIcon url={b.url} icon={b.icon} size={20} />
         <span className="min-w-0 flex-1">

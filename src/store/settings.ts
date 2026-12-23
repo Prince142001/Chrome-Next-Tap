@@ -3,10 +3,9 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { extensionStorage } from '@/lib/storage';
 import { newId } from '@/lib/id';
 import { DEFAULT_ENGINE_ID, type SearchEngine } from '@/data/searchEngines';
-import { DEFAULT_APPEARANCE, type Appearance, type Theme, type ThemeMode } from '@/data/themes';
+import { DEFAULT_APPEARANCE, normalizeAppearance, type Appearance, type Layout, type Motion, type Theme, type ThemeMode } from '@/data/themes';
 
-export type { ThemeMode };
-export type Layout = 'center' | 'left' | 'compact';
+export type { Layout, ThemeMode };
 export type ClockStyle = 'classic' | 'thin' | 'bold' | 'mono' | 'outline';
 
 export interface Settings {
@@ -28,7 +27,8 @@ export interface Settings {
 interface SettingsState extends Settings {
   update: (patch: Partial<Settings>) => void;
   updateAppearance: (patch: Partial<Appearance>) => void;
-  applyTheme: (appearance: Appearance) => void;
+  updateMotion: (patch: Partial<Motion>) => void;
+  applyTheme: (theme: Theme) => void;
   saveTheme: (name: string) => void;
   deleteTheme: (id: string) => void;
   addEngine: (engine: Omit<SearchEngine, 'id' | 'custom'>) => void;
@@ -58,9 +58,20 @@ export const useSettings = create<SettingsState>()(
       ...DEFAULT_SETTINGS,
       update: (patch) => set(patch),
       updateAppearance: (patch) => set((s) => ({ appearance: { ...s.appearance, ...patch } })),
-      applyTheme: (appearance) => set({ appearance: { ...appearance } }),
+      updateMotion: (patch) => set((s) => ({ appearance: { ...s.appearance, motion: { ...s.appearance.motion, ...patch } } })),
+      applyTheme: (theme) =>
+        set((s) => ({
+          // Built-in themes are colour schemes: keep the user's motion settings.
+          appearance: theme.builtIn
+            ? { ...normalizeAppearance(theme.appearance), motion: s.appearance.motion, animations: s.appearance.animations }
+            : // Themes saved before motion existed keep the current motion.
+              normalizeAppearance({ ...theme.appearance, motion: theme.appearance.motion ?? s.appearance.motion }),
+          ...(theme.layout ? { layout: theme.layout } : {}),
+        })),
       saveTheme: (name) =>
-        set((s) => ({ savedThemes: [...s.savedThemes, { id: newId(), name, appearance: { ...s.appearance } }] })),
+        set((s) => ({
+          savedThemes: [...s.savedThemes, { id: newId(), name, appearance: { ...s.appearance }, layout: s.layout }],
+        })),
       deleteTheme: (id) => set((s) => ({ savedThemes: s.savedThemes.filter((t) => t.id !== id) })),
       addEngine: (engine) =>
         set((s) => {
@@ -90,7 +101,7 @@ export const useSettings = create<SettingsState>()(
       // Deep-merge appearance so newly added appearance options get their defaults.
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<Settings>;
-        return { ...current, ...p, appearance: { ...current.appearance, ...p.appearance } };
+        return { ...current, ...p, appearance: normalizeAppearance({ ...current.appearance, ...p.appearance }) };
       },
     },
   ),

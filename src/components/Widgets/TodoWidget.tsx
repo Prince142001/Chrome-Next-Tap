@@ -29,7 +29,7 @@ export function TodoWidget() {
   };
 
   return (
-    <WidgetCard title="To-do" icon={CheckSquare}>
+    <WidgetCard title="To-do" file="todo.md" icon={CheckSquare}>
       <form onSubmit={onSubmit} className="mb-2 flex items-center gap-1 rounded-lg bg-slate-900/5 py-1 pr-1 pl-2.5 dark:bg-white/5">
         <input
           value={text}

@@ -77,7 +77,7 @@ function RecentList() {
 export function RecentWidget() {
   const meta = getWidgetMeta('recent');
   return (
-    <WidgetCard title="Recently visited" icon={History}>
+    <WidgetCard title="Recently visited" file="history.log" icon={History}>
       <PermissionGate permissions={meta.permissions!} note={meta.permissionNote!}>
         <RecentList />
       </PermissionGate>

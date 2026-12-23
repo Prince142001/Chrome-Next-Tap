@@ -30,7 +30,7 @@ export function BookmarkGrid() {
   };
 
   const listClass =
-    viewMode === 'grid' ? 'grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2' : 'grid gap-2 sm:grid-cols-2';
+    viewMode === 'grid' ? 'grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-1' : 'grid gap-2 sm:grid-cols-2';
 
   return (
     <section aria-label="Shortcuts" className="w-full">
@@ -101,9 +101,9 @@ export function BookmarkGrid() {
                   <button
                     type="button"
                     onClick={() => setDialog({ mode: 'add' })}
-                    className="flex h-24 w-full flex-col items-center justify-center gap-2 rounded-2xl px-2 transition hover:bg-white/50 dark:hover:bg-white/10"
+                    className="group/add flex h-28 w-full flex-col items-center justify-center gap-2.5 rounded-2xl px-2"
                   >
-                    <span className="grid size-12 place-items-center rounded-xl border-2 border-dashed border-slate-400/50 text-slate-500 dark:text-slate-400">
+                    <span className="grid size-14 place-items-center rounded-2xl border-2 border-dashed border-slate-400/50 text-slate-500 transition duration-300 group-hover/add:-translate-y-1 group-hover/add:rotate-90 group-hover/add:border-accent group-hover/add:text-accent dark:text-slate-400">
                       <Plus size={22} />
                     </span>
                     <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Add shortcut</span>

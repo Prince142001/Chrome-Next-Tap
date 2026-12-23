@@ -16,7 +16,7 @@ export function ThemeToggle() {
       label={`Theme: ${LABEL[mode]} (switch to ${LABEL[NEXT[mode]]})`}
       onClick={() => updateAppearance({ mode: NEXT[mode] })}
     >
-      <Icon size={20} />
+      <Icon size={18} />
     </IconButton>
   );
 }

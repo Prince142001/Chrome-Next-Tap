@@ -19,6 +19,7 @@ export function NotesWidget() {
     return (
       <WidgetCard
         title="Notes"
+        file="notes.md"
         icon={StickyNote}
         actions={
           <>
@@ -66,6 +67,7 @@ export function NotesWidget() {
   return (
     <WidgetCard
       title="Notes"
+      file="notes.md"
       icon={StickyNote}
       actions={
         <button type="button" className={widgetIconButton} onClick={() => setEditingId(add())} aria-label="New note" title="New note">

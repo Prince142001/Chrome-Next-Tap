@@ -49,7 +49,7 @@ export function WeatherWidget() {
 
   if (!location || picking) {
     return (
-      <WidgetCard title="Weather" icon={CloudSun} actions={actions}>
+      <WidgetCard title="Weather" file="weather.json" icon={CloudSun} actions={actions}>
         {!location && <p className="mb-2 text-xs text-slate-500 dark:text-slate-400">Choose a city to see the forecast.</p>}
         <LocationPicker
           onPick={(loc) => {
@@ -69,7 +69,7 @@ export function WeatherWidget() {
     i === 0 ? 'Today' : new Date(`${iso}T12:00`).toLocaleDateString(undefined, { weekday: 'short' });
 
   return (
-    <WidgetCard title={location.name} icon={CloudSun} actions={actions}>
+    <WidgetCard title={location.name} file="weather.json" meta={location.name} icon={CloudSun} actions={actions}>
       {!data ? (
         <p className="py-8 text-center text-xs text-slate-500 dark:text-slate-400">{error || 'Loading forecast…'}</p>
       ) : (

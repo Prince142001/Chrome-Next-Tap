@@ -1,11 +1,13 @@
 import { useEffect, useRef, type ComponentType } from 'react';
-import { Clock, Grid2x2, Info, LayoutDashboard, Palette, Search, SlidersHorizontal, Star, X, type LucideIcon } from 'lucide-react';
+import { Clock, Grid2x2, Info, LayoutDashboard, LayoutTemplate, Palette, Search, SlidersHorizontal, Sparkles, Star, X, type LucideIcon } from 'lucide-react';
 import { useUI, type SettingsSection } from '@/store/ui';
 import { AboutSection } from './sections/AboutSection';
 import { AppearanceSection } from './sections/AppearanceSection';
 import { AppsSection } from './sections/AppsSection';
 import { ClockSection } from './sections/ClockSection';
 import { GeneralSection } from './sections/GeneralSection';
+import { LayoutSection } from './sections/LayoutSection';
+import { MotionSection } from './sections/MotionSection';
 import { SearchSection } from './sections/SearchSection';
 import { ShortcutsSection } from './sections/ShortcutsSection';
 import { WidgetsSection } from './sections/WidgetsSection';
@@ -13,6 +15,8 @@ import { WidgetsSection } from './sections/WidgetsSection';
 const SECTIONS: { id: SettingsSection; label: string; icon: LucideIcon; Component: ComponentType }[] = [
   { id: 'general', label: 'General', icon: SlidersHorizontal, Component: GeneralSection },
   { id: 'appearance', label: 'Appearance', icon: Palette, Component: AppearanceSection },
+  { id: 'layout', label: 'Layout', icon: LayoutTemplate, Component: LayoutSection },
+  { id: 'motion', label: 'Motion', icon: Sparkles, Component: MotionSection },
   { id: 'clock', label: 'Clock', icon: Clock, Component: ClockSection },
   { id: 'search', label: 'Search', icon: Search, Component: SearchSection },
   { id: 'shortcuts', label: 'Shortcuts', icon: Star, Component: ShortcutsSection },

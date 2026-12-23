@@ -107,7 +107,7 @@ export function AppsSection() {
     <>
       <Group
         title="App launcher"
-        description="Drag to reorder. The eye shows or hides an app in the launcher; the pin adds it to the quick-apps row under the search bar."
+        description="Drag to reorder. The eye shows or hides an app in the launcher; the pin adds it to the dock at the bottom of the page."
       >
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <SortableContext items={apps.map((a) => a.id)} strategy={verticalListSortingStrategy}>

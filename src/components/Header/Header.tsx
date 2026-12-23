@@ -1,29 +1,38 @@
 import { LayoutDashboard, Palette, Settings } from 'lucide-react';
 import { AppLauncher } from '@/components/AppLauncher/AppLauncher';
 import { IconButton } from '@/components/ui/IconButton';
+import { useSettings } from '@/store/settings';
 import { useUI } from '@/store/ui';
 import { ThemeToggle } from './ThemeToggle';
 
 export function Header() {
   const openSettings = useUI((s) => s.openSettings);
+  const dev = useSettings((s) => s.appearance.skin === 'developer');
 
   return (
-    <header className="relative z-20 flex items-center justify-between px-4 py-3 sm:px-6">
+    <header className="reveal relative z-20 flex items-center justify-between px-4 py-4 sm:px-6">
       <div className="flex items-center gap-2.5 select-none">
-        <img src="./icons/icon48.png" alt="" width={28} height={28} />
-        <span className="text-lg font-semibold tracking-tight">NexTab</span>
+        <img src="./icons/icon48.png" alt="" width={30} height={30} className="rounded-lg shadow-lg shadow-accent/30" />
+        {dev ? (
+          <span className="font-mono text-base font-medium">
+            <span className="text-accent">~/</span>nextab
+          </span>
+        ) : (
+          <span className="text-lg font-semibold tracking-tight">NexTab</span>
+        )}
       </div>
-      <nav className="flex items-center gap-1" aria-label="Toolbar">
+      <nav className="glass flex items-center gap-0.5 rounded-full p-1" aria-label="Toolbar">
         <IconButton label="Widgets" onClick={() => openSettings('widgets')}>
-          <LayoutDashboard size={20} />
+          <LayoutDashboard size={18} />
         </IconButton>
         <IconButton label="Customize" onClick={() => openSettings('appearance')}>
-          <Palette size={20} />
+          <Palette size={18} />
         </IconButton>
         <ThemeToggle />
+        <span className="mx-1 h-5 w-px bg-slate-900/10 dark:bg-white/15" />
         <AppLauncher />
         <IconButton label="Settings" onClick={() => openSettings('general')}>
-          <Settings size={20} />
+          <Settings size={18} />
         </IconButton>
       </nav>
     </header>

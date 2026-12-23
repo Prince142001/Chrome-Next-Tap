@@ -33,3 +33,19 @@ export function formatDuration(ms: number): string {
   const total = Math.max(0, Math.ceil(ms / 1000));
   return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
 }
+
+/** ISO-8601 week number (weeks start Monday; week 1 contains the first Thursday). */
+export function isoWeek(d = new Date()): number {
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+  return Math.ceil(((t.getTime() - Date.UTC(t.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7);
+}
+
+/** Local UTC offset like "UTC+5:30" or "UTC−3". */
+export function utcOffset(d = new Date()): string {
+  const mins = -d.getTimezoneOffset();
+  const sign = mins >= 0 ? '+' : '−';
+  const h = Math.floor(Math.abs(mins) / 60);
+  const m = Math.abs(mins) % 60;
+  return `UTC${sign}${h}${m ? `:${String(m).padStart(2, '0')}` : ''}`;
+}

@@ -3,8 +3,10 @@ export interface Wallpaper {
   name: string;
   /** Text/UI tone that reads well on top of it. */
   tone: 'light' | 'dark';
-  /** CSS `background` value. `null` = the adaptive NexTab default. */
-  css: string | null;
+  /** CSS `background` value (for animated wallpapers, only used as the small preview). */
+  css: string;
+  /** Rendered live instead of `css`: the time-of-day aurora, or the code-editor backdrop. Both adapt to light/dark. */
+  animated?: 'living' | 'code';
 }
 
 const mesh = (base: string, ...spots: [string, number, number][]) =>
@@ -12,7 +14,20 @@ const mesh = (base: string, ...spots: [string, number, number][]) =>
 
 /** Built-in wallpapers: pure CSS, so they're instant and work offline. */
 export const WALLPAPERS: Wallpaper[] = [
-  { id: 'nextab', name: 'NexTab', tone: 'light', css: null },
+  {
+    id: 'nextab',
+    name: 'Living',
+    tone: 'light',
+    animated: 'living',
+    css: mesh('#eef1ff', ['#a5b4fc', 15, 20], ['#f0abfc', 85, 85], ['#67e8f9', 70, 10]),
+  },
+  {
+    id: 'code',
+    name: 'Code',
+    tone: 'dark',
+    animated: 'code',
+    css: `radial-gradient(at 15% 10%, #34d39933 0, transparent 50%), repeating-linear-gradient(0deg, #ffffff0d 0 1px, transparent 1px 12px), repeating-linear-gradient(90deg, #ffffff0d 0 1px, transparent 1px 12px), #0b0e14`,
+  },
   { id: 'aurora', name: 'Aurora', tone: 'dark', css: mesh('#0b1023', ['#22d3ee', 15, 20], ['#a78bfa', 80, 10], ['#f472b6', 75, 85], ['#34d399', 10, 90]) },
   { id: 'midnight', name: 'Midnight', tone: 'dark', css: mesh('#020617', ['#1e3a8a', 20, 10], ['#1d4ed8', 90, 30], ['#0f172a', 50, 100]) },
   { id: 'sunset', name: 'Sunset', tone: 'dark', css: 'linear-gradient(135deg, #f97316 0%, #ec4899 50%, #7c3aed 100%)' },
@@ -30,6 +45,6 @@ export const getWallpaper = (id: string) => WALLPAPERS.find((w) => w.id === id) 
 
 /** Picks a random wallpaper whose tone matches the current light/dark mode. */
 export function randomWallpaper(dark: boolean): Wallpaper {
-  const pool = WALLPAPERS.filter((w) => w.css && w.tone === (dark ? 'dark' : 'light'));
+  const pool = WALLPAPERS.filter((w) => !w.animated && w.tone === (dark ? 'dark' : 'light'));
   return pool[Math.floor(Math.random() * pool.length)];
 }
