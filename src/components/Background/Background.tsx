@@ -8,6 +8,7 @@ import { useSettings } from '@/store/settings';
 import { CodeBackdrop } from './CodeBackdrop';
 import { CreatorBackdrop } from './CreatorBackdrop';
 import { HackerBackdrop } from './HackerBackdrop';
+import { LiquidBackdrop } from './LiquidBackdrop';
 import { NeonBackdrop } from './NeonBackdrop';
 import { StudioBackdrop } from './StudioBackdrop';
 
@@ -70,6 +71,7 @@ function Layer({ bg, dark }: { bg: BackgroundValue; dark: boolean }) {
       if (w.animated === 'studio') return <StudioBackdrop dark={dark} />;
       if (w.animated === 'creator') return <CreatorBackdrop dark={dark} />;
       if (w.animated === 'neon') return <NeonBackdrop dark={dark} />;
+      if (w.animated === 'liquid') return <LiquidBackdrop dark={dark} />;
       return <div className="absolute inset-0" style={{ background: w.css }} />;
     }
     case 'color':

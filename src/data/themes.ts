@@ -1,7 +1,13 @@
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type Layout = 'center' | 'left' | 'compact' | 'split' | 'zen';
-/** Interface style: "developer" adds editor-like details (status bar, file tabs, prompt, cursor). */
-export type Skin = 'default' | 'developer' | 'hacker';
+/**
+ * Interface style: "developer" adds editor-like details (status bar, file tabs, prompt, cursor),
+ * "hacker" goes full terminal, "liquid" turns every surface into thick, shiny glass.
+ */
+export type Skin = 'default' | 'developer' | 'hacker' | 'liquid';
+
+/** Terminal-flavoured skins get the status bar, file tabs and shell prompt. */
+export const isTerminalSkin = (s: Skin) => s === 'developer' || s === 'hacker';
 
 export interface Motion {
   /** Drift speed of the animated "Living" background. */
@@ -195,6 +201,18 @@ export const BUILT_IN_THEMES: Theme[] = [
     overlay: 0,
     font: 'poppins',
   }, 'Soft pink'),
+  theme('liquid', 'Liquid', {
+    mode: 'system',
+    background: { type: 'preset', id: 'liquid' },
+    accent: '#0a84ff',
+    surface: null,
+    surfaceOpacity: 30,
+    blur: 30,
+    overlay: 8,
+    font: 'inter',
+    grain: false,
+    skin: 'liquid',
+  }, 'Fluid glass'),
 ];
 
 export const ACCENT_SWATCHES = ['#6366f1', '#3b82f6', '#06b6d4', '#10b981', '#84cc16', '#f59e0b', '#f97316', '#ef4444', '#ec4899', '#a855f7', '#111827'];

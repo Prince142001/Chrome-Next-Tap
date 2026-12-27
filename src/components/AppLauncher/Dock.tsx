@@ -2,6 +2,7 @@ import { useRef, type MouseEvent } from 'react';
 import { Plus } from 'lucide-react';
 import { SiteIcon } from '@/components/ui/SiteIcon';
 import { useApps } from '@/store/apps';
+import { isTerminalSkin } from '@/data/themes';
 import { useSettings } from '@/store/settings';
 import { useUI } from '@/store/ui';
 
@@ -13,12 +14,13 @@ const RANGE = 140;
 export function Dock() {
   const showDock = useSettings((s) => s.showDock);
   const magnify = useSettings((s) => s.appearance.animations && s.appearance.motion.magnify);
-  const aboveStatusBar = useSettings((s) => s.appearance.skin !== 'default');
+  const aboveStatusBar = useSettings((s) => isTerminalSkin(s.appearance.skin));
   const pinned = useApps((s) => s.apps).filter((a) => a.pinned);
   const openSettings = useUI((s) => s.openSettings);
   const ref = useRef<HTMLElement>(null);
 
-  if (!showDock || pinned.length === 0) return null;
+  const editing = useUI((s) => s.editingLayout);
+  if (!showDock || pinned.length === 0 || editing) return null;
 
   const items = () => ref.current?.querySelectorAll<HTMLElement>('[data-dock-item]') ?? [];
   const onMove = (e: MouseEvent) => {

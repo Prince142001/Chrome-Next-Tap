@@ -25,14 +25,16 @@ npm run icons    # regenerate public/icons/*.png
 | `storage` | Save settings and shortcuts locally | Install |
 | `unlimitedStorage` | Room for custom icons and uploaded wallpapers (kept on-device) | Install |
 | `favicon` | Show site icons from Chrome's local cache (no external requests) | Install |
+| `alarms` | Lets the background worker know when a Pomodoro session ends | Install (no warning shown) |
 | `bookmarks` (optional) | Import your Chrome bookmarks bar | Only when you click **Import from Chrome** |
 | `history` (optional) | *Recently visited* widget | When you turn that widget on (removed when you turn it off) |
 | `sessions`, `tabs` (optional) | *Recently closed* widget | When you turn that widget on (removed when you turn it off) |
 | `geolocation` (optional) | Weather for your current location | Only when you click **Use my current location** |
+| `notifications` (optional) | Desktop alert when a Pomodoro session ends | When you turn that option on in Widgets → Pomodoro |
 
 Weather comes from [Open-Meteo](https://open-meteo.com) (free, no API key); only the chosen coordinates are sent.
 
-All data stays on your device.
+All data stays on your device — unless you turn on **Sync with Chrome**, which stores your settings in your own Chrome account's sync storage (no NexTab server involved).
 
 ## Roadmap
 
@@ -42,5 +44,6 @@ All data stays on your device.
 - [x] **Redesign:** living time-of-day aurora, rolling/flip/fade clock, magnifying dock, layout gallery (center, left, compact, split, zen) and motion presets
 - [x] **Developer theme:** JetBrains Mono, animated code wallpaper, and a *Developer* interface style — editor status bar (online, open tasks, focus timer, weather, UTC offset, ISO week), file-tab widget headers, shell-prompt search and a blinking cursor
 - [x] **Vibe themes:** Hacker (own interface style, live terminal log, hex dump, radar), Studio (animated design canvas), Creator (camera viewfinder with REC timer and audio meters), Neon Arcade (animated grid), Blossom (soft pink)
-- [ ] **Phase 4 – Advanced:** layout editor, profiles, sync, backup/restore
+- [x] **Liquid theme:** a *Liquid* interface style (thick frosted glass with a bright rim, light that glides across cards on hover, a white specular cursor highlight, extra-round corners, springy press on buttons) and an animated wallpaper of glossy colour blobs that merge and split, with glass bubbles rising through them
+- [x] **Phase 4 – Advanced:** on-page layout editor (reorder/hide blocks, drag & widen widgets), profiles (separate data per profile, header switcher), Chrome sync (chunked, last-write-wins, custom icon images and wallpapers stay local), backup/restore to a JSON file, Pomodoro desktop notifications via a background worker
 - [ ] **Phase 5 – Publishing:** branding, privacy policy, store listing

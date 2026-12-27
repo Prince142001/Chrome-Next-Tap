@@ -7,6 +7,9 @@ import { DEFAULT_APPEARANCE, normalizeAppearance, type Appearance, type Layout, 
 
 export type { Layout, ThemeMode };
 export type ClockStyle = 'classic' | 'thin' | 'bold' | 'mono' | 'outline';
+/** Page blocks the layout editor can reorder or hide. */
+export type SectionId = 'clock' | 'search' | 'shortcuts' | 'widgets';
+export const DEFAULT_SECTION_ORDER: SectionId[] = ['clock', 'search', 'shortcuts'];
 
 export interface Settings {
   userName: string;
@@ -22,6 +25,9 @@ export interface Settings {
   searchNewTab: boolean;
   appearance: Appearance;
   savedThemes: Theme[];
+  /** Order of clock / search / shortcuts (widgets always sit at the bottom). */
+  sectionOrder: SectionId[];
+  hiddenSections: SectionId[];
 }
 
 interface SettingsState extends Settings {
@@ -33,6 +39,10 @@ interface SettingsState extends Settings {
   deleteTheme: (id: string) => void;
   addEngine: (engine: Omit<SearchEngine, 'id' | 'custom'>) => void;
   removeEngine: (id: string) => void;
+  /** Swaps two sections' positions. */
+  swapSections: (a: SectionId, b: SectionId) => void;
+  toggleSection: (id: SectionId) => void;
+  resetSections: () => void;
   reset: () => void;
 }
 
@@ -50,6 +60,8 @@ export const DEFAULT_SETTINGS: Settings = {
   searchNewTab: false,
   appearance: DEFAULT_APPEARANCE,
   savedThemes: [],
+  sectionOrder: DEFAULT_SECTION_ORDER,
+  hiddenSections: [],
 };
 
 export const useSettings = create<SettingsState>()(
@@ -83,6 +95,20 @@ export const useSettings = create<SettingsState>()(
           customEngines: s.customEngines.filter((e) => e.id !== id),
           searchEngineId: s.searchEngineId === id ? DEFAULT_ENGINE_ID : s.searchEngineId,
         })),
+      swapSections: (a, b) =>
+        set((s) => {
+          const order = [...s.sectionOrder];
+          const i = order.indexOf(a);
+          const j = order.indexOf(b);
+          if (i < 0 || j < 0) return s;
+          [order[i], order[j]] = [order[j], order[i]];
+          return { sectionOrder: order };
+        }),
+      toggleSection: (id) =>
+        set((s) => ({
+          hiddenSections: s.hiddenSections.includes(id) ? s.hiddenSections.filter((x) => x !== id) : [...s.hiddenSections, id],
+        })),
+      resetSections: () => set({ sectionOrder: DEFAULT_SECTION_ORDER, hiddenSections: [] }),
       reset: () => set({ ...DEFAULT_SETTINGS, savedThemes: get().savedThemes }),
     }),
     {
@@ -101,7 +127,10 @@ export const useSettings = create<SettingsState>()(
       // Deep-merge appearance so newly added appearance options get their defaults.
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<Settings>;
-        return { ...current, ...p, appearance: normalizeAppearance({ ...current.appearance, ...p.appearance }) };
+        const sectionOrder = [...(p.sectionOrder ?? []), ...DEFAULT_SECTION_ORDER].filter(
+          (id, i, a) => a.indexOf(id) === i && DEFAULT_SECTION_ORDER.includes(id),
+        );
+        return { ...current, ...p, sectionOrder, appearance: normalizeAppearance({ ...current.appearance, ...p.appearance }) };
       },
     },
   ),

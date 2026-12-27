@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
+import { isTerminalSkin } from '@/data/themes';
 import { useSettings } from '@/store/settings';
 
 interface Props {
@@ -15,7 +16,7 @@ interface Props {
 
 export function WidgetCard({ title, icon: Icon, file, meta, actions, children }: Props) {
   const skin = useSettings((s) => s.appearance.skin);
-  const dev = skin !== 'default' && !!file;
+  const dev = isTerminalSkin(skin) && !!file;
   const hacker = skin === 'hacker';
 
   return (

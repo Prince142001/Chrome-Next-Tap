@@ -1,19 +1,37 @@
 import { useEffect, useRef, type ComponentType } from 'react';
-import { Clock, Grid2x2, Info, LayoutDashboard, LayoutTemplate, Palette, Search, SlidersHorizontal, Sparkles, Star, X, type LucideIcon } from 'lucide-react';
+import {
+  CloudUpload,
+  Clock,
+  Grid2x2,
+  Info,
+  LayoutDashboard,
+  LayoutTemplate,
+  Palette,
+  Search,
+  SlidersHorizontal,
+  Sparkles,
+  Star,
+  Users,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
 import { useUI, type SettingsSection } from '@/store/ui';
 import { AboutSection } from './sections/AboutSection';
 import { AppearanceSection } from './sections/AppearanceSection';
 import { AppsSection } from './sections/AppsSection';
+import { BackupSection } from './sections/BackupSection';
 import { ClockSection } from './sections/ClockSection';
 import { GeneralSection } from './sections/GeneralSection';
 import { LayoutSection } from './sections/LayoutSection';
 import { MotionSection } from './sections/MotionSection';
+import { ProfilesSection } from './sections/ProfilesSection';
 import { SearchSection } from './sections/SearchSection';
 import { ShortcutsSection } from './sections/ShortcutsSection';
 import { WidgetsSection } from './sections/WidgetsSection';
 
 const SECTIONS: { id: SettingsSection; label: string; icon: LucideIcon; Component: ComponentType }[] = [
   { id: 'general', label: 'General', icon: SlidersHorizontal, Component: GeneralSection },
+  { id: 'profiles', label: 'Profiles', icon: Users, Component: ProfilesSection },
   { id: 'appearance', label: 'Appearance', icon: Palette, Component: AppearanceSection },
   { id: 'layout', label: 'Layout', icon: LayoutTemplate, Component: LayoutSection },
   { id: 'motion', label: 'Motion', icon: Sparkles, Component: MotionSection },
@@ -22,6 +40,7 @@ const SECTIONS: { id: SettingsSection; label: string; icon: LucideIcon; Componen
   { id: 'shortcuts', label: 'Shortcuts', icon: Star, Component: ShortcutsSection },
   { id: 'apps', label: 'Apps', icon: Grid2x2, Component: AppsSection },
   { id: 'widgets', label: 'Widgets', icon: LayoutDashboard, Component: WidgetsSection },
+  { id: 'backup', label: 'Sync & backup', icon: CloudUpload, Component: BackupSection },
   { id: 'about', label: 'About', icon: Info, Component: AboutSection },
 ];
 

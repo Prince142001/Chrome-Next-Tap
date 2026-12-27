@@ -1,12 +1,14 @@
-import { LayoutDashboard, Palette, Settings } from 'lucide-react';
+import { LayoutDashboard, Palette, PencilRuler, Settings } from 'lucide-react';
 import { AppLauncher } from '@/components/AppLauncher/AppLauncher';
 import { IconButton } from '@/components/ui/IconButton';
 import { useSettings } from '@/store/settings';
 import { useUI } from '@/store/ui';
+import { ProfileSwitcher } from './ProfileSwitcher';
 import { ThemeToggle } from './ThemeToggle';
 
 export function Header() {
   const openSettings = useUI((s) => s.openSettings);
+  const setEditingLayout = useUI((s) => s.setEditingLayout);
   const skin = useSettings((s) => s.appearance.skin);
   const dev = skin === 'developer';
 
@@ -27,6 +29,10 @@ export function Header() {
         )}
       </div>
       <nav className="glass flex items-center gap-0.5 rounded-full p-1" aria-label="Toolbar">
+        <ProfileSwitcher />
+        <IconButton label="Edit layout" onClick={() => setEditingLayout(true)}>
+          <PencilRuler size={18} />
+        </IconButton>
         <IconButton label="Widgets" onClick={() => openSettings('widgets')}>
           <LayoutDashboard size={18} />
         </IconButton>

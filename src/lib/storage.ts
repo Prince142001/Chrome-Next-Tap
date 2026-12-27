@@ -61,3 +61,35 @@ export function syncAcrossTabs(stores: Rehydratable[]) {
     window.addEventListener('storage', (e) => e.key && byName.get(e.key)?.persist.rehydrate());
   }
 }
+
+/* ------------------------------------------------- raw key/value access */
+// Used by profiles, backups and sync, which move whole saved stores around as strings.
+
+/** Reads saved values. `null` reads every NexTab key. */
+export async function rawGet(keys: string[] | null): Promise<Record<string, string>> {
+  if (isExtension) {
+    const all = await chrome.storage.local.get(keys ?? null);
+    return Object.fromEntries(
+      Object.entries(all).filter(([k, v]) => typeof v === 'string' && (keys || k.startsWith('nextab'))),
+    ) as Record<string, string>;
+  }
+  const out: Record<string, string> = {};
+  const names = keys ?? Object.keys(localStorage).filter((k) => k.startsWith('nextab'));
+  for (const k of names) {
+    const v = localStorage.getItem(k);
+    if (v !== null) out[k] = v;
+  }
+  return out;
+}
+
+export async function rawSet(items: Record<string, string>) {
+  if (Object.keys(items).length === 0) return;
+  if (isExtension) return chrome.storage.local.set(items);
+  for (const [k, v] of Object.entries(items)) localStorage.setItem(k, v);
+}
+
+export async function rawRemove(keys: string[]) {
+  if (keys.length === 0) return;
+  if (isExtension) return chrome.storage.local.remove(keys);
+  for (const k of keys) localStorage.removeItem(k);
+}

@@ -12,6 +12,8 @@ export interface PomodoroConfig {
   longEvery: number;
   autoStart: boolean;
   sound: boolean;
+  /** Desktop notification when a session ends (needs the optional "notifications" permission). */
+  notify: boolean;
 }
 
 interface PomodoroState extends PomodoroConfig {
@@ -32,7 +34,7 @@ interface PomodoroState extends PomodoroConfig {
   setConfig: (patch: Partial<PomodoroConfig>) => void;
 }
 
-const DEFAULT_CONFIG: PomodoroConfig = { workMin: 25, shortMin: 5, longMin: 15, longEvery: 4, autoStart: false, sound: true };
+const DEFAULT_CONFIG: PomodoroConfig = { workMin: 25, shortMin: 5, longMin: 15, longEvery: 4, autoStart: false, sound: true, notify: false };
 
 const minutesFor = (s: PomodoroConfig, phase: PomodoroPhase) =>
   phase === 'work' ? s.workMin : phase === 'short' ? s.shortMin : s.longMin;

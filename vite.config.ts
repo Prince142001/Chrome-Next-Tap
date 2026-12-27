@@ -20,5 +20,10 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: true,
     target: 'es2022',
+    rollupOptions: {
+      // The new tab page plus the background service worker (needs a fixed file name for the manifest).
+      input: { index: 'index.html', background: 'src/background.ts' },
+      output: { entryFileNames: (chunk) => (chunk.name === 'background' ? 'background.js' : 'assets/[name]-[hash].js') },
+    },
   },
 });

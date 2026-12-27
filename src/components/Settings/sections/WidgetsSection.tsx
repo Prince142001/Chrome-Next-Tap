@@ -4,7 +4,7 @@ import { Segmented } from '@/components/ui/Segmented';
 import { Slider } from '@/components/ui/Slider';
 import { Toggle } from '@/components/ui/Toggle';
 import { WIDGETS, type WidgetMeta } from '@/data/widgets';
-import { removePermissions, requestPermissions } from '@/lib/permissions';
+import { hasPermissions, removePermissions, requestPermissions } from '@/lib/permissions';
 import type { TempUnit } from '@/lib/weather';
 import { usePomodoro } from '@/store/pomodoro';
 import { useRecent } from '@/store/recent';
@@ -48,6 +48,15 @@ function PomodoroOptions() {
       <Slider label="Long break after" value={p.longEvery} min={2} max={8} unit=" sessions" onChange={(longEvery) => p.setConfig({ longEvery })} />
       <Toggle label="Start the next session automatically" checked={p.autoStart} onChange={(autoStart) => p.setConfig({ autoStart })} />
       <Toggle label="Play a sound when a session ends" checked={p.sound} onChange={(sound) => p.setConfig({ sound })} />
+      <Toggle
+        label="Desktop notification when a session ends (even if this tab is closed)"
+        checked={p.notify}
+        onChange={async (notify) => {
+          // Chrome asks once; the permission is only requested when you turn this on.
+          if (notify && !(await hasPermissions(['notifications'])) && !(await requestPermissions(['notifications']))) return;
+          p.setConfig({ notify });
+        }}
+      />
     </div>
   );
 }

@@ -1,6 +1,18 @@
 import { create } from 'zustand';
 
-export type SettingsSection = 'general' | 'appearance' | 'layout' | 'motion' | 'clock' | 'search' | 'shortcuts' | 'apps' | 'widgets' | 'about';
+export type SettingsSection =
+  | 'general'
+  | 'profiles'
+  | 'appearance'
+  | 'layout'
+  | 'motion'
+  | 'clock'
+  | 'search'
+  | 'shortcuts'
+  | 'apps'
+  | 'widgets'
+  | 'backup'
+  | 'about';
 
 interface UIState {
   settingsOpen: boolean;
@@ -8,6 +20,9 @@ interface UIState {
   openSettings: (section?: SettingsSection) => void;
   closeSettings: () => void;
   setSection: (section: SettingsSection) => void;
+  /** On-page layout editor. */
+  editingLayout: boolean;
+  setEditingLayout: (on: boolean) => void;
 }
 
 /** Transient (not persisted) UI state. */
@@ -17,4 +32,6 @@ export const useUI = create<UIState>()((set) => ({
   openSettings: (section) => set((s) => ({ settingsOpen: true, section: section ?? s.section })),
   closeSettings: () => set({ settingsOpen: false }),
   setSection: (section) => set({ section }),
+  editingLayout: false,
+  setEditingLayout: (editingLayout) => set({ editingLayout, ...(editingLayout ? { settingsOpen: false } : {}) }),
 }));

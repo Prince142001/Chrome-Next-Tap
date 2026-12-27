@@ -4,13 +4,14 @@ import { Favicon } from '@/components/ui/Favicon';
 import { useDismiss } from '@/hooks/useDismiss';
 import { allEngines, buildSearchUrl, getEngine } from '@/data/searchEngines';
 import { looksLikeUrl, normalizeUrl } from '@/lib/url';
+import { isTerminalSkin } from '@/data/themes';
 import { useSettings } from '@/store/settings';
 import { useUI } from '@/store/ui';
 
 export function SearchBar() {
   const { searchEngineId, customEngines, searchNewTab, update } = useSettings();
   const skin = useSettings((s) => s.appearance.skin);
-  const dev = skin !== 'default';
+  const dev = isTerminalSkin(skin);
   const hacker = skin === 'hacker';
   const openSettings = useUI((s) => s.openSettings);
   const engine = getEngine(searchEngineId, customEngines);

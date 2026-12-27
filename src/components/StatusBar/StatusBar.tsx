@@ -3,6 +3,7 @@ import { CheckSquare, CloudSun, ShieldCheck, Terminal, Timer, Wifi, WifiOff } fr
 import { useNow } from '@/hooks/useNow';
 import { formatDuration, isoWeek, utcOffset } from '@/lib/time';
 import { usePomodoro } from '@/store/pomodoro';
+import { isTerminalSkin } from '@/data/themes';
 import { useSettings } from '@/store/settings';
 import { useTodos } from '@/store/todos';
 import { useUI } from '@/store/ui';
@@ -31,7 +32,7 @@ const item = 'flex items-center gap-1.5 px-2.5 h-full whitespace-nowrap';
 /** Editor-style status bar along the bottom edge (Developer interface style only). */
 export function StatusBar() {
   const skin = useSettings((s) => s.appearance.skin);
-  const dev = skin !== 'default';
+  const dev = isTerminalSkin(skin);
   const hacker = skin === 'hacker';
   const openSettings = useUI((s) => s.openSettings);
   const enabled = useWidgets((s) => s.enabled);

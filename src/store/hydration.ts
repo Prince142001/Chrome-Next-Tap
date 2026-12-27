@@ -3,6 +3,7 @@ import { useApps } from './apps';
 import { useBookmarks } from './bookmarks';
 import { useNotes } from './notes';
 import { usePomodoro } from './pomodoro';
+import { useProfiles } from './profiles';
 import { useRecent } from './recent';
 import { useSettings } from './settings';
 import { useTodos } from './todos';
@@ -28,6 +29,7 @@ const STORES: PersistedStore[] = [
   usePomodoro,
   useWeather,
   useRecent,
+  useProfiles,
 ];
 
 function waitFor(store: PersistedStore): Promise<void> {
@@ -41,6 +43,8 @@ function waitFor(store: PersistedStore): Promise<void> {
 }
 
 /** Resolves once every persisted store has loaded, then keeps them in sync with other open tabs. */
+export { STORES };
+
 export async function hydrateStores() {
   await Promise.all(STORES.map(waitFor));
   syncAcrossTabs(STORES);

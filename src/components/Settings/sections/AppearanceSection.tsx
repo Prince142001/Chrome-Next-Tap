@@ -429,7 +429,7 @@ export function AppearanceSection() {
 
       <Group
         title="Interface style"
-        description="Developer adds an editor feel (status bar, file-tab widgets, shell prompt, blinking cursor). Hacker goes further: sharp corners, phosphor glow, a root prompt and a block cursor."
+        description="Developer adds an editor feel (status bar, file-tab widgets, shell prompt, blinking cursor). Hacker goes further: sharp corners, phosphor glow, a root prompt and a block cursor. Liquid turns every card into thick, shiny glass with soft round corners and a springy press."
       >
         <Segmented<Skin>
           label="Interface style"
@@ -439,6 +439,7 @@ export function AppearanceSection() {
             { value: 'default', label: 'Default' },
             { value: 'developer', label: 'Developer' },
             { value: 'hacker', label: 'Hacker' },
+            { value: 'liquid', label: 'Liquid' },
           ]}
         />
       </Group>
