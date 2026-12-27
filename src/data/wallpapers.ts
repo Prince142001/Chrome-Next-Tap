@@ -6,7 +6,7 @@ export interface Wallpaper {
   /** CSS `background` value (for animated wallpapers, only used as the small preview). */
   css: string;
   /** Rendered live instead of `css`: the time-of-day aurora, or the code-editor backdrop. Both adapt to light/dark. */
-  animated?: 'living' | 'code' | 'hacker' | 'neon' | 'studio' | 'creator' | 'liquid';
+  animated?: 'living' | 'code' | 'hacker' | 'neon' | 'studio' | 'creator' | 'liquid' | 'rain' | 'cosmos' | 'blossom';
 }
 
 const mesh = (base: string, ...spots: [string, number, number][]) =>
@@ -64,9 +64,24 @@ export const WALLPAPERS: Wallpaper[] = [
     css: `radial-gradient(circle at 30% 30%, #ffffff55 0 6%, transparent 7%), radial-gradient(circle at 72% 64%, #ffffff40 0 4%, transparent 5%), ${mesh('#0a1030', ['#3b82f6', 20, 25], ['#a855f7', 80, 20], ['#ec4899', 70, 85], ['#22d3ee', 15, 85])}`,
   },
   {
+    id: 'rain',
+    name: 'Lo-fi Rain',
+    tone: 'dark',
+    animated: 'rain',
+    css: `radial-gradient(circle at 30% 30%, #ffffff40 0 2%, transparent 3%), radial-gradient(circle at 64% 22%, #ffffff33 0 1.5%, transparent 2.5%), radial-gradient(circle at 20% 75%, #fbbf2466 0, transparent 16%), radial-gradient(circle at 70% 70%, #60a5fa55 0, transparent 14%), radial-gradient(ellipse at 0% 100%, #f59e0b55 0, transparent 50%), linear-gradient(#0b1020, #1d1730 55%, #2b1b20)`,
+  },
+  {
+    id: 'cosmos',
+    name: 'Cosmos',
+    tone: 'dark',
+    animated: 'cosmos',
+    css: `radial-gradient(1px 1px at 20% 20%, #fff, transparent), radial-gradient(1.5px 1.5px at 70% 30%, #fff, transparent), radial-gradient(1px 1px at 45% 55%, #fff, transparent), radial-gradient(1px 1px at 85% 12%, #fff, transparent), radial-gradient(circle at 80% 130%, #6366f1 0 38%, #a78bfa55 41%, transparent 55%), radial-gradient(ellipse at 25% 35%, #7c3aed44, transparent 55%), linear-gradient(#02010a, #0d0b2a)`,
+  },
+  {
     id: 'blossom',
     name: 'Blossom',
     tone: 'light',
+    animated: 'blossom',
     css: mesh('#fff1f6', ['#f9a8d4', 10, 15], ['#fbcfe8', 90, 20], ['#f5d0fe', 75, 90], ['#fecdd3', 15, 85]),
   },
   { id: 'aurora', name: 'Aurora', tone: 'dark', css: mesh('#0b1023', ['#22d3ee', 15, 20], ['#a78bfa', 80, 10], ['#f472b6', 75, 85], ['#34d399', 10, 90]) },

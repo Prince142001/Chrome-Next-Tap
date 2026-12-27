@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Moon, Sun, Sunrise, Sunset, type LucideIcon } from 'lucide-react';
 import { phaseFor, type DayPhase } from '@/hooks/useDayPhase';
 import { useNow } from '@/hooks/useNow';
@@ -47,10 +48,43 @@ export function formatTime(now: Date, clock24h: boolean, showSeconds: boolean) {
 
 const DIGITS = '0123456789'.split('');
 
+/**
+ * Measures how wide each digit 0–9 is (in em) in the clock's current font. A rolling digit is then
+ * sized to the digit it shows, instead of to the widest digit — otherwise a narrow "1" leaves a gap.
+ * Re-measures when the font or clock style changes (the measuring row resizes) and once web fonts load.
+ */
+function useDigitWidths(enabled: boolean) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [widths, setWidths] = useState<number[] | null>(null);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!enabled || !el) return;
+    const measure = () => {
+      const fontSize = parseFloat(getComputedStyle(el).fontSize) || 1;
+      // offsetWidth ignores transforms, so the entrance animation can't skew the numbers.
+      const next = [...el.children].map((c) => (c as HTMLElement).offsetWidth / fontSize);
+      if (next.some((w) => !w)) return;
+      setWidths((prev) => (prev && prev.every((w, i) => Math.abs(w - next[i]) < 0.002) ? prev : next));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    document.fonts?.addEventListener('loadingdone', measure);
+    void document.fonts?.ready.then(measure);
+    return () => {
+      ro.disconnect();
+      document.fonts?.removeEventListener('loadingdone', measure);
+    };
+  }, [enabled]);
+
+  return { ref, widths };
+}
+
 /** A digit that rolls vertically to its new value, like a mechanical counter. */
-function RollingDigit({ value }: { value: number }) {
+function RollingDigit({ value, width }: { value: number; width?: number }) {
   return (
-    <span className="roll-digit">
+    <span className={`roll-digit ${width ? 'is-measured' : ''}`} style={width ? { width: `${width}em` } : undefined}>
       <span className="roll-strip" style={{ transform: `translateY(-${value * 10}%)` }}>
         {DIGITS.map((d) => (
           <span key={d}>{d}</span>
@@ -74,9 +108,20 @@ function SwapDigit({ value, mode }: { value: string; mode: 'flip' | 'fade' }) {
 /** Renders a time string with animated digits (keeping position keys stable so digits animate). */
 export function RollingTime({ text, mode = 'roll' }: { text: string; mode?: Motion['clock'] }) {
   const chars = [...text];
+  const { ref, widths } = useDigitWidths(mode === 'roll');
   if (mode === 'none') return <span className="leading-none">{text}</span>;
   return (
-    <span aria-hidden className="inline-flex leading-none">
+    <span aria-hidden className={`relative inline-flex leading-none ${mode === 'roll' ? 'proportional-nums' : ''}`}>
+      {mode === 'roll' && (
+        // Invisible row of 0–9 in the same font, used for measuring.
+        <span ref={ref} className="pointer-events-none invisible absolute top-0 left-0 flex whitespace-nowrap">
+          {DIGITS.map((d) => (
+            <span key={d} className="inline-block">
+              {d}
+            </span>
+          ))}
+        </span>
+      )}
       {chars.map((ch, i) => {
         const key = chars.length - i; // count from the right so "9:59" → "10:00" keeps minutes in place
         if (!/\d/.test(ch)) {
@@ -86,7 +131,11 @@ export function RollingTime({ text, mode = 'roll' }: { text: string; mode?: Moti
             </span>
           );
         }
-        return mode === 'roll' ? <RollingDigit key={key} value={Number(ch)} /> : <SwapDigit key={key} value={ch} mode={mode} />;
+        return mode === 'roll' ? (
+          <RollingDigit key={key} value={Number(ch)} width={widths?.[Number(ch)]} />
+        ) : (
+          <SwapDigit key={key} value={ch} mode={mode} />
+        );
       })}
     </span>
   );

@@ -4,6 +4,7 @@ import { SortableContext, rectSortingStrategy } from '@dnd-kit/sortable';
 import { ArrowDownAZ, GripVertical, LayoutGrid, List, Plus, Search, X } from 'lucide-react';
 import { suppressNextClick, useSortSensors } from '@/lib/dnd';
 import { useBookmarks, visibleBookmarks, type Bookmark } from '@/store/bookmarks';
+import { useSettings } from '@/store/settings';
 import { BookmarkDialog } from './BookmarkDialog';
 import { BookmarkItem } from './BookmarkItem';
 import { FolderTabs } from './FolderTabs';
@@ -20,6 +21,8 @@ export function BookmarkGrid() {
   const [query, setQuery] = useState('');
   const [searching, setSearching] = useState(false);
   const sensors = useSortSensors();
+  // Left-aligned layouts line the tiles up under the search bar's left edge; the rest centre them.
+  const alignStart = useSettings((s) => s.layout === 'left' || s.layout === 'split');
 
   const items = visibleBookmarks(state, query);
   const sortable = sortMode === 'manual' && !query.trim();
@@ -29,8 +32,12 @@ export function BookmarkGrid() {
     if (over && active.id !== over.id) move(String(active.id), String(over.id));
   };
 
+  // Fixed-width tiles (they never stretch into wide, sparse columns). auto-fit drops empty columns,
+  // so a short row can be centred.
   const listClass =
-    viewMode === 'grid' ? 'grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-1' : 'grid gap-2 sm:grid-cols-2';
+    viewMode === 'grid'
+      ? `grid grid-cols-[repeat(auto-fit,5.5rem)] gap-x-2 gap-y-1 ${alignStart ? 'justify-start' : 'justify-center'}`
+      : 'grid gap-2 sm:grid-cols-2';
 
   return (
     <section aria-label="Shortcuts" className="w-full">
@@ -101,12 +108,12 @@ export function BookmarkGrid() {
                   <button
                     type="button"
                     onClick={() => setDialog({ mode: 'add' })}
-                    className="group/add flex h-28 w-full flex-col items-center justify-center gap-2.5 rounded-2xl px-2"
+                    className="group/add flex h-28 w-full flex-col items-center justify-center gap-2.5 rounded-2xl px-1"
                   >
-                    <span className="grid size-14 place-items-center rounded-2xl border-2 border-dashed border-slate-400/50 text-slate-500 transition duration-300 group-hover/add:-translate-y-1 group-hover/add:rotate-90 group-hover/add:border-accent group-hover/add:text-accent dark:text-slate-400">
-                      <Plus size={22} />
+                    <span className="grid size-14 place-items-center rounded-2xl border-2 border-dashed border-slate-500/40 bg-[rgb(var(--surface-rgb)/calc(var(--surface-alpha)*0.6))] text-slate-600 backdrop-blur-md transition duration-300 group-hover/add:-translate-y-1 group-hover/add:border-accent group-hover/add:text-accent dark:border-white/25 dark:text-slate-300">
+                      <Plus size={22} className="transition duration-300 group-hover/add:rotate-90" />
                     </span>
-                    <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Add shortcut</span>
+                    <span className="w-full truncate text-xs font-medium opacity-70 transition group-hover/add:opacity-100">Add shortcut</span>
                   </button>
                 ) : (
                   <button

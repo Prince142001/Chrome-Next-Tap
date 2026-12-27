@@ -26,7 +26,7 @@ export function BookmarkItem({ bookmark: b, view, sortable, onEdit }: Props) {
         title={b.url}
         draggable={false}
         onClick={(e) => shouldSuppressClick() && e.preventDefault()}
-        className="group/tile flex h-28 flex-col items-center justify-center gap-2.5 rounded-2xl px-2 text-center"
+        className="group/tile flex h-28 flex-col items-center justify-center gap-2.5 rounded-2xl px-1 text-center"
       >
         <span
           data-spotlight

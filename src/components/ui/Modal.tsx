@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 interface Props {
@@ -7,6 +8,11 @@ interface Props {
   children: ReactNode;
 }
 
+/**
+ * Rendered into <body> through a portal: the page sections animate in (.reveal), and an animated
+ * parent traps `position: fixed` children inside it, so the dialog would otherwise sit under the
+ * sections that come after it (like the widgets).
+ */
 export function Modal({ title, onClose, children }: Props) {
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -17,7 +23,7 @@ export function Modal({ title, onClose, children }: Props) {
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 grid place-items-center bg-slate-950/40 p-4 backdrop-blur-sm"
       onPointerDown={(e) => e.target === e.currentTarget && onClose()}
@@ -43,6 +49,7 @@ export function Modal({ title, onClose, children }: Props) {
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

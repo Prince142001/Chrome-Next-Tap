@@ -1,6 +1,7 @@
 import { LayoutDashboard, Palette, PencilRuler, Settings } from 'lucide-react';
 import { AppLauncher } from '@/components/AppLauncher/AppLauncher';
 import { IconButton } from '@/components/ui/IconButton';
+import { Logo } from '@/components/ui/Logo';
 import { useSettings } from '@/store/settings';
 import { useUI } from '@/store/ui';
 import { ProfileSwitcher } from './ProfileSwitcher';
@@ -15,7 +16,7 @@ export function Header() {
   return (
     <header className="reveal relative z-30 flex items-center justify-between px-4 py-4 sm:px-6">
       <div className="flex items-center gap-2.5 select-none">
-        <img src="./icons/icon48.png" alt="" width={30} height={30} className="rounded-lg shadow-lg shadow-accent/30" />
+        <Logo size={30} className="rounded-[7px] shadow-lg shadow-accent/30" />
         {skin === 'hacker' ? (
           <span className="phosphor font-mono text-sm font-medium tracking-widest text-accent uppercase">
             root@nextab<span className="text-slate-400">:~#</span>

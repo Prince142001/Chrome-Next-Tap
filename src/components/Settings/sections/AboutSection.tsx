@@ -1,3 +1,4 @@
+import { Logo } from '@/components/ui/Logo';
 import { Group } from '../parts';
 
 const SHORTCUTS: [string, string][] = [
@@ -12,7 +13,7 @@ export function AboutSection() {
     <>
       <Group title="NexTab">
         <div className="flex items-center gap-3">
-          <img src="./icons/icon128.png" alt="" width={48} height={48} />
+          <Logo size={48} brand className="rounded-[11px]" />
           <div>
             <p className="font-semibold">NexTab — Your Browser, Your Space</p>
             <p className="text-sm text-slate-500 dark:text-slate-400">Version {__APP_VERSION__}</p>

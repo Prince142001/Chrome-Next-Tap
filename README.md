@@ -1,6 +1,10 @@
+<p align="center"><img src="brand/nextab-icon.svg" width="96" alt="NexTab logo"></p>
+
 # NexTab — Your Browser, Your Space
 
 A customizable Chrome new-tab dashboard (Manifest V3, React + TypeScript + Tailwind CSS v4 + Zustand).
+
+Logo files and colours: [brand/](brand/README.md).
 
 ## Develop
 
@@ -45,5 +49,6 @@ All data stays on your device — unless you turn on **Sync with Chrome**, which
 - [x] **Developer theme:** JetBrains Mono, animated code wallpaper, and a *Developer* interface style — editor status bar (online, open tasks, focus timer, weather, UTC offset, ISO week), file-tab widget headers, shell-prompt search and a blinking cursor
 - [x] **Vibe themes:** Hacker (own interface style, live terminal log, hex dump, radar), Studio (animated design canvas), Creator (camera viewfinder with REC timer and audio meters), Neon Arcade (animated grid), Blossom (soft pink)
 - [x] **Liquid theme:** a *Liquid* interface style (thick frosted glass with a bright rim, light that glides across cards on hover, a white specular cursor highlight, extra-round corners, springy press on buttons) and an animated wallpaper of glossy colour blobs that merge and split, with glass bubbles rising through them
+- [x] **Lo-fi Rain & Cosmos themes, falling Blossom petals:** a rainy window over a blurred city at night (drops on the glass that run down, a warm lamp glow); deep space with parallax stars, a turning planet and shooting stars; Blossom now has cherry petals drifting down. All adapt to light and dark mode
 - [x] **Phase 4 – Advanced:** on-page layout editor (reorder/hide blocks, drag & widen widgets), profiles (separate data per profile, header switcher), Chrome sync (chunked, last-write-wins, custom icon images and wallpapers stay local), backup/restore to a JSON file, Pomodoro desktop notifications via a background worker
 - [ ] **Phase 5 – Publishing:** branding, privacy policy, store listing

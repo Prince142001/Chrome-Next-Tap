@@ -5,11 +5,14 @@ import { useDayPhase, type DayPhase } from '@/hooks/useDayPhase';
 import { useImageUrl } from '@/hooks/useImageUrl';
 import { useResolvedDark } from '@/hooks/useResolvedDark';
 import { useSettings } from '@/store/settings';
+import { BlossomBackdrop } from './BlossomBackdrop';
 import { CodeBackdrop } from './CodeBackdrop';
+import { CosmosBackdrop } from './CosmosBackdrop';
 import { CreatorBackdrop } from './CreatorBackdrop';
 import { HackerBackdrop } from './HackerBackdrop';
 import { LiquidBackdrop } from './LiquidBackdrop';
 import { NeonBackdrop } from './NeonBackdrop';
+import { RainBackdrop } from './RainBackdrop';
 import { StudioBackdrop } from './StudioBackdrop';
 
 /** Base colour + three aurora colours for each part of the day. */
@@ -72,6 +75,9 @@ function Layer({ bg, dark }: { bg: BackgroundValue; dark: boolean }) {
       if (w.animated === 'creator') return <CreatorBackdrop dark={dark} />;
       if (w.animated === 'neon') return <NeonBackdrop dark={dark} />;
       if (w.animated === 'liquid') return <LiquidBackdrop dark={dark} />;
+      if (w.animated === 'rain') return <RainBackdrop dark={dark} />;
+      if (w.animated === 'cosmos') return <CosmosBackdrop dark={dark} />;
+      if (w.animated === 'blossom') return <BlossomBackdrop dark={dark} />;
       return <div className="absolute inset-0" style={{ background: w.css }} />;
     }
     case 'color':

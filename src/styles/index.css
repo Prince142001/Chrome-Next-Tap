@@ -126,6 +126,18 @@ html body {
   overflow: hidden;
   vertical-align: top;
 }
+/* Sized to the digit on show (see useDigitWidths): the strip is centred and the width eases with the roll. */
+.roll-digit.is-measured {
+  position: relative;
+  transition: width 700ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.roll-digit.is-measured .roll-strip {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  text-align: center;
+}
 .roll-strip {
   display: flex;
   flex-direction: column;
@@ -1119,4 +1131,316 @@ html body {
     inset 0 1px 0 var(--lq-glass-rim),
     0 0 0 6px rgb(255 255 255 / 0.16),
     0 24px 60px -20px color-mix(in srgb, var(--color-accent) 55%, transparent);
+}
+
+/* ---------------------------------------------------- "Lo-fi Rain" wallpaper */
+.rain-backdrop.is-dark {
+  --rn-sky: linear-gradient(#070b18 0%, #141327 40%, #22172a 70%, #2a1a1e 100%);
+  --rn-warm: #fbbf24;
+  --rn-cool: #60a5fa;
+  --rn-lamp: rgb(245 158 11 / 0.3);
+  --rn-fog: rgb(148 163 184 / 0.07);
+  --rn-streak: rgb(203 213 225 / 0.22);
+  --rn-hl: rgb(255 255 255 / 0.6);
+  --rn-shadow: rgb(0 0 0 / 0.5);
+  --rn-trail: rgb(255 255 255 / 0.05);
+  --rn-vignette: rgb(0 0 0 / 0.6);
+}
+.rain-backdrop.is-light {
+  --rn-sky: linear-gradient(#8e9cb3 0%, #b3bed0 45%, #d0d6e0 75%, #e3e3e8 100%);
+  --rn-warm: #fde68a;
+  --rn-cool: #ffffff;
+  --rn-lamp: rgb(251 191 36 / 0.3);
+  --rn-fog: rgb(255 255 255 / 0.22);
+  --rn-streak: rgb(255 255 255 / 0.45);
+  --rn-hl: rgb(255 255 255 / 0.9);
+  --rn-shadow: rgb(30 41 59 / 0.32);
+  --rn-trail: rgb(255 255 255 / 0.2);
+  --rn-vignette: rgb(30 41 59 / 0.2);
+}
+.rain-backdrop {
+  background: var(--rn-sky);
+}
+/* Blurred city lights behind the glass. */
+.rain-light {
+  position: absolute;
+  border-radius: 9999px;
+  translate: -50% -50%;
+}
+.rain-light.is-twinkle {
+  animation: rn-twinkle calc(var(--rn-dur) * var(--drift, 1)) ease-in-out var(--rn-delay) infinite alternate;
+}
+@keyframes rn-twinkle {
+  to { opacity: 0.1; }
+}
+/* Rain falling outside: a tile of streaks moved by exactly one tile height. */
+.rain-streaks-wrap {
+  position: absolute;
+  inset: -10%;
+  rotate: 10deg;
+  overflow: hidden;
+}
+.rain-streaks {
+  position: absolute;
+  inset: -240px 0 0 0;
+  background-image:
+    radial-gradient(1px 26px at 10px 30px, var(--rn-streak), transparent),
+    radial-gradient(1px 20px at 47px 150px, var(--rn-streak), transparent),
+    radial-gradient(1px 30px at 83px 90px, var(--rn-streak), transparent),
+    radial-gradient(1px 22px at 112px 200px, var(--rn-streak), transparent),
+    radial-gradient(1px 24px at 30px 205px, var(--rn-streak), transparent),
+    radial-gradient(1px 18px at 66px 20px, var(--rn-streak), transparent),
+    radial-gradient(1px 16px at 98px 120px, var(--rn-streak), transparent);
+  background-size: 130px 240px;
+  will-change: transform;
+  animation: rn-fall calc(0.75s * var(--drift, 1)) linear infinite;
+}
+@keyframes rn-fall {
+  to { transform: translateY(240px); }
+}
+/* Warm desk lamp in the corner, breathing gently. */
+.rain-lamp {
+  background: radial-gradient(ellipse 55% 65% at 0% 100%, var(--rn-lamp), transparent 70%);
+  animation: rn-lamp calc(7s * var(--drift, 1)) ease-in-out infinite alternate;
+}
+@keyframes rn-lamp {
+  from { opacity: 0.8; }
+  to { opacity: 1; }
+}
+.rain-fog {
+  background: linear-gradient(to top, var(--rn-fog), transparent 65%);
+}
+/* Drops on the glass: a bright highlight on top, a darker rim below. */
+.rain-drop,
+.rain-runner {
+  position: absolute;
+  border-radius: 50% 50% 46% 46% / 42% 42% 58% 58%;
+  background:
+    radial-gradient(circle at 42% 28%, var(--rn-hl) 0 10%, transparent 24%),
+    radial-gradient(ellipse 70% 40% at 50% 88%, color-mix(in srgb, var(--rn-hl) 55%, transparent), transparent 70%),
+    radial-gradient(circle at 50% 50%, rgb(255 255 255 / 0.04) 30%, var(--rn-shadow) 100%);
+  box-shadow: 0 1.5px 2px var(--rn-shadow), inset 0 -1px 1px color-mix(in srgb, var(--rn-hl) 40%, transparent);
+}
+.rain-drop {
+  opacity: 0.85;
+}
+.rain-runner {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: rn-run calc(var(--rn-dur) * var(--drift, 1)) cubic-bezier(0.55, 0, 0.9, 0.55) var(--rn-delay) infinite;
+}
+/* The wet trail it leaves behind. */
+.rain-runner::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 70%;
+  width: 40%;
+  height: 9vh;
+  translate: -50% 0;
+  border-radius: 9999px;
+  background: linear-gradient(to top, var(--rn-trail), transparent);
+}
+@keyframes rn-run {
+  0% { transform: translateY(0); opacity: 0; }
+  6% { opacity: 1; }
+  14% { transform: translateY(2.5vh); }
+  24% { transform: translateY(3.5vh); }
+  88% { opacity: 1; }
+  100% { transform: translateY(115vh); opacity: 0; }
+}
+.rain-vignette {
+  background: radial-gradient(ellipse at 50% 45%, transparent 55%, var(--rn-vignette));
+}
+:root[data-bg-motion='off'] :is(.rain-light, .rain-streaks, .rain-lamp, .rain-runner) {
+  animation-play-state: paused;
+}
+
+/* -------------------------------------------------------- "Cosmos" wallpaper */
+.cosmos-backdrop.is-dark {
+  --cs-sky: radial-gradient(ellipse 80% 50% at 80% 100%, #1e1b4b 0%, transparent 70%), linear-gradient(#010008 0%, #070620 55%, #0f0c2e 100%);
+  --cs-star: #ffffff;
+  --cs-neb-a: rgb(124 58 237 / 0.26);
+  --cs-neb-b: rgb(14 165 233 / 0.16);
+  --cs-planet-a: #312e81;
+  --cs-planet-b: #4f46e5;
+  --cs-planet-c: #a78bfa;
+  --cs-atmo: rgb(129 140 248 / 0.5);
+  --cs-shade: rgb(1 0 8 / 0.94);
+}
+.cosmos-backdrop.is-light {
+  --cs-sky: radial-gradient(ellipse 80% 50% at 80% 100%, #fbcfe8 0%, transparent 70%), linear-gradient(#c7d2fe 0%, #e0e7ff 45%, #fae8ff 100%);
+  --cs-star: rgb(67 56 202 / 0.5);
+  --cs-neb-a: rgb(196 181 253 / 0.55);
+  --cs-neb-b: rgb(165 243 252 / 0.5);
+  --cs-planet-a: #a5b4fc;
+  --cs-planet-b: #c4b5fd;
+  --cs-planet-c: #fbcfe8;
+  --cs-atmo: rgb(255 255 255 / 0.9);
+  --cs-shade: rgb(79 70 229 / 0.5);
+}
+.cosmos-backdrop {
+  background: var(--cs-sky);
+}
+.cosmos-nebula {
+  position: absolute;
+  width: 80vmax;
+  height: 60vmax;
+  border-radius: 9999px;
+  will-change: transform;
+}
+.cosmos-nebula-a {
+  left: -25vmax;
+  top: -20vmax;
+  background: radial-gradient(ellipse, var(--cs-neb-a), transparent 65%);
+  animation: cs-neb-a calc(70s * var(--drift, 1)) ease-in-out infinite alternate;
+}
+.cosmos-nebula-b {
+  right: -30vmax;
+  top: 8vmax;
+  background: radial-gradient(ellipse, var(--cs-neb-b), transparent 65%);
+  animation: cs-neb-b calc(90s * var(--drift, 1)) ease-in-out infinite alternate;
+}
+@keyframes cs-neb-a {
+  to { transform: translate(12vw, 8vh) rotate(20deg) scale(1.1); }
+}
+@keyframes cs-neb-b {
+  to { transform: translate(-10vw, -6vh) rotate(-15deg) scale(1.15); }
+}
+/* Star layers drift at different speeds for depth. */
+.cosmos-stars {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(-1 * var(--cs-tile));
+  right: 0;
+  will-change: transform;
+  animation: cs-pan calc(var(--cs-dur) * var(--drift, 1)) linear infinite;
+}
+@keyframes cs-pan {
+  to { transform: translateX(var(--cs-tile)); }
+}
+.cosmos-twinkle {
+  position: absolute;
+  border-radius: 9999px;
+  background: var(--cs-star);
+  box-shadow: 0 0 6px 1px var(--cs-star);
+  animation: cs-twinkle var(--cs-dur) ease-in-out var(--cs-delay) infinite alternate;
+}
+@keyframes cs-twinkle {
+  to { opacity: 0.15; scale: 0.6; }
+}
+/* Shooting star: flashes across for a moment, then waits for its next turn. */
+.cosmos-meteor {
+  position: absolute;
+  height: 1.5px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--cs-star), transparent);
+  rotate: -28deg;
+  transform-origin: 0 50%;
+  opacity: 0;
+  animation: cs-meteor var(--cs-dur) ease-out var(--cs-delay) infinite;
+}
+@keyframes cs-meteor {
+  0% { transform: translateX(0); opacity: 0; }
+  1% { opacity: 1; }
+  6%, 100% { transform: translateX(-38vw); opacity: 0; }
+}
+/* The planet: horizontal bands slide sideways (it turns), a shade on top makes it a sphere. */
+.cosmos-planet {
+  position: absolute;
+  right: 6vw;
+  width: min(64vmin, 600px);
+  bottom: calc(min(64vmin, 600px) * -0.6);
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  overflow: hidden;
+  rotate: -14deg;
+  box-shadow:
+    0 0 60px 6px var(--cs-atmo),
+    0 0 160px 30px color-mix(in srgb, var(--cs-atmo) 35%, transparent);
+}
+.cosmos-surface {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 100%;
+  background:
+    radial-gradient(ellipse 7% 4% at 18% 38%, rgb(255 255 255 / 0.2), transparent),
+    radial-gradient(ellipse 7% 4% at 68% 38%, rgb(255 255 255 / 0.2), transparent),
+    radial-gradient(ellipse 4% 3% at 36% 22%, rgb(255 255 255 / 0.16), transparent),
+    radial-gradient(ellipse 4% 3% at 86% 22%, rgb(255 255 255 / 0.16), transparent),
+    repeating-linear-gradient(180deg, var(--cs-planet-a) 0 6%, var(--cs-planet-b) 8% 12%, var(--cs-planet-c) 14% 15%, var(--cs-planet-a) 18% 24%);
+  will-change: transform;
+  animation: cs-spin calc(120s * var(--drift, 1)) linear infinite;
+}
+@keyframes cs-spin {
+  to { transform: translateX(-50%); }
+}
+.cosmos-shade {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at 32% 22%, transparent 0 32%, var(--cs-shade) 80%);
+  box-shadow: inset 8px 10px 24px rgb(255 255 255 / 0.28);
+}
+:root[data-bg-motion='off'] :is(.cosmos-nebula, .cosmos-stars, .cosmos-twinkle, .cosmos-surface) {
+  animation-play-state: paused;
+}
+:root[data-bg-motion='off'] .cosmos-meteor {
+  display: none;
+}
+
+/* ------------------------------------------------- "Blossom" falling petals */
+.blossom-backdrop.is-light {
+  --bl-bg: radial-gradient(at 10% 15%, #f9a8d4 0, transparent 55%), radial-gradient(at 90% 20%, #fbcfe8 0, transparent 55%), radial-gradient(at 75% 90%, #f5d0fe 0, transparent 55%), radial-gradient(at 15% 85%, #fecdd3 0, transparent 55%), #fff1f6;
+  --bl-a: linear-gradient(135deg, #fce7f3, #f9a8d4 50%, #f472b6);
+  --bl-b: linear-gradient(135deg, #fbcfe8, #f472b6 60%, #ec4899);
+  --bl-c: linear-gradient(135deg, #ffffff, #fbcfe8 45%, #f9a8d4);
+  --bl-shadow: rgb(190 24 93 / 0.18);
+}
+.blossom-backdrop.is-dark {
+  --bl-bg: radial-gradient(at 10% 15%, #831843aa 0, transparent 55%), radial-gradient(at 90% 20%, #9d174d88 0, transparent 55%), radial-gradient(at 75% 90%, #701a7588 0, transparent 55%), radial-gradient(at 15% 85%, #be123c66 0, transparent 55%), #1a0812;
+  --bl-a: linear-gradient(135deg, #fbcfe8, #f472b6 60%, #db2777);
+  --bl-b: linear-gradient(135deg, #fce7f3, #f9a8d4 50%, #ec4899);
+  --bl-c: linear-gradient(135deg, #fdf2f8, #fbcfe8 50%, #f9a8d4);
+  --bl-shadow: rgb(0 0 0 / 0.35);
+}
+.blossom-backdrop {
+  background: var(--bl-bg);
+}
+/* Falls (transform) and sways side to side (translate) as two separate animations. */
+.petal-fall {
+  position: absolute;
+  top: -6vh;
+  will-change: transform, translate;
+  animation:
+    pt-fall calc(var(--pt-fall) * var(--drift, 1)) linear var(--pt-delay) infinite,
+    pt-sway calc(var(--pt-fall) * 0.22 * var(--drift, 1)) ease-in-out var(--pt-delay) infinite alternate;
+}
+@keyframes pt-fall {
+  from { transform: translateY(0); }
+  to { transform: translateY(118vh); }
+}
+@keyframes pt-sway {
+  from { translate: calc(var(--pt-sway) * -0.5) 0; }
+  to { translate: calc(var(--pt-sway) * 0.5) 0; }
+}
+.petal {
+  display: block;
+  border-radius: 150% 0 150% 0;
+  box-shadow: 0 2px 6px var(--bl-shadow);
+  animation: pt-spin calc(var(--pt-spin) * var(--drift, 1)) linear infinite;
+}
+/* Tilts at most 60deg, so a petal never turns edge-on into a thin line. */
+@keyframes pt-spin {
+  0% { transform: rotate(0deg) rotateX(0deg) rotateY(0deg); }
+  25% { transform: rotate(90deg) rotateX(55deg) rotateY(15deg); }
+  50% { transform: rotate(180deg) rotateX(10deg) rotateY(-40deg); }
+  75% { transform: rotate(270deg) rotateX(-50deg) rotateY(10deg); }
+  100% { transform: rotate(360deg) rotateX(0deg) rotateY(0deg); }
+}
+:root[data-bg-motion='off'] :is(.petal-fall, .petal) {
+  animation-play-state: paused;
 }

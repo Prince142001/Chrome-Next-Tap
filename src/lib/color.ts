@@ -5,3 +5,9 @@ export function hexToRgbChannels(hex: string): string {
   const n = parseInt(full, 16);
   return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`;
 }
+
+/** Is this a light colour (one that needs dark text on top)? */
+export function isLightColor(hex: string): boolean {
+  const [r, g, b] = hexToRgbChannels(hex).split(' ').map(Number);
+  return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 > 0.55;
+}

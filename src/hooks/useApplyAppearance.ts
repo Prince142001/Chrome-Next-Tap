@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { getFont } from '@/data/fonts';
-import { hexToRgbChannels } from '@/lib/color';
+import { hexToRgbChannels, isLightColor } from '@/lib/color';
 import { useSettings } from '@/store/settings';
 import { useResolvedDark } from './useResolvedDark';
 
@@ -21,7 +21,9 @@ export function useApplyAppearance() {
     root.style.setProperty('--surface-alpha', String(a.surfaceOpacity / 100));
     root.style.setProperty('--surface-blur', `${a.blur}px`);
     root.style.setProperty('--app-font', getFont(a.font).stack);
-    if (a.surface) root.style.setProperty('--surface-rgb', hexToRgbChannels(a.surface));
+    // A card tint only fits one mode: a dark tint in light mode (or the other way round) would put
+    // dark text on dark cards, so fall back to the automatic tint when they don't match.
+    if (a.surface && isLightColor(a.surface) !== dark) root.style.setProperty('--surface-rgb', hexToRgbChannels(a.surface));
     else root.style.removeProperty('--surface-rgb');
     try {
       localStorage.setItem('nextab-theme', a.mode); // read by public/theme-init.js before first paint
