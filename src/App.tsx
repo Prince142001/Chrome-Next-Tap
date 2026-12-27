@@ -51,9 +51,10 @@ function Main({ layout }: { layout: Layout }) {
 
   switch (layout) {
     case 'split':
-      // Clock on the left, search + shortcuts on the right (stacks on narrow screens).
+      // Clock on the left, search + shortcuts on the right (stacks on narrow screens). minmax(0, …)
+      // fixes the column widths, so the clock (which shrinks to fit) can never push the right side.
       return (
-        <main className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-4 pt-[6vh] pb-12 sm:px-10 lg:min-h-[72vh] lg:grid-cols-[1fr_1.15fr] lg:gap-16">
+        <main className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-4 pt-[6vh] pb-12 sm:px-10 lg:min-h-[72vh] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-16">
           {column(['clock'])}
           <div className="flex w-full flex-col gap-8">{column(order.filter((id) => id !== 'clock'))}</div>
         </main>

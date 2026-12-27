@@ -120,27 +120,22 @@ html body {
 :root[data-bg-motion='off'] .aurora-blob { animation: none; }
 
 /* ------------------------------------------------------------ rolling clock */
+/* Each digit sits in a slot (see slotWidths in Clock.tsx). The strip stays in normal flow and is
+   centred in the slot by flexbox — a strip wider than the slot overflows evenly on both sides. */
 .roll-digit {
-  display: inline-block;
+  display: inline-flex;
+  justify-content: center;
+  /* Keep the strip its full 10em height (flex would stretch it to 1em, breaking the % roll). */
+  align-items: flex-start;
   height: 1em;
   overflow: hidden;
   vertical-align: top;
 }
-/* Sized to the digit on show (see useDigitWidths): the strip is centred and the width eases with the roll. */
-.roll-digit.is-measured {
-  position: relative;
-  transition: width 700ms cubic-bezier(0.2, 0.9, 0.25, 1);
-}
-.roll-digit.is-measured .roll-strip {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  translate: -50% 0;
-  text-align: center;
-}
 .roll-strip {
   display: flex;
+  flex: none;
   flex-direction: column;
+  align-items: center;
   transition: transform 700ms cubic-bezier(0.2, 0.9, 0.25, 1);
 }
 .roll-strip > span {
