@@ -6,7 +6,7 @@ export interface Wallpaper {
   /** CSS `background` value (for animated wallpapers, only used as the small preview). */
   css: string;
   /** Rendered live instead of `css`: the time-of-day aurora, or the code-editor backdrop. Both adapt to light/dark. */
-  animated?: 'living' | 'code' | 'hacker' | 'neon' | 'studio' | 'creator' | 'liquid' | 'rain' | 'cosmos' | 'blossom';
+  animated?: 'living' | 'code' | 'hacker' | 'neon' | 'studio' | 'creator' | 'liquid' | 'rain' | 'cosmos' | 'blossom' | 'solar';
 }
 
 const mesh = (base: string, ...spots: [string, number, number][]) =>
@@ -76,6 +76,13 @@ export const WALLPAPERS: Wallpaper[] = [
     tone: 'dark',
     animated: 'cosmos',
     css: `radial-gradient(1px 1px at 20% 20%, #fff, transparent), radial-gradient(1.5px 1.5px at 70% 30%, #fff, transparent), radial-gradient(1px 1px at 45% 55%, #fff, transparent), radial-gradient(1px 1px at 85% 12%, #fff, transparent), radial-gradient(circle at 80% 130%, #6366f1 0 38%, #a78bfa55 41%, transparent 55%), radial-gradient(ellipse at 25% 35%, #7c3aed44, transparent 55%), linear-gradient(#02010a, #0d0b2a)`,
+  },
+  {
+    id: 'solar',
+    name: 'Solar System',
+    tone: 'dark',
+    animated: 'solar',
+    css: `radial-gradient(circle at 2% 56%, #fffbea 0 4%, #fbbf24 7%, #f97316 9.5%, #f9731640 14%, transparent 30%), radial-gradient(circle at 34% 66%, #3b82f6 0 1.6%, transparent 2.1%), radial-gradient(circle at 58% 40%, #d8b48c 0 3.2%, transparent 3.7%), radial-gradient(circle at 80% 63%, #e8d29a 0 2.5%, transparent 3%), radial-gradient(ellipse 42% 15% at 2% 56%, transparent 96%, #ffffff33 97.5%, transparent 99%), radial-gradient(ellipse 64% 23% at 2% 56%, transparent 97%, #ffffff2b 98.2%, transparent 99.4%), radial-gradient(ellipse 86% 31% at 2% 56%, transparent 97.6%, #ffffff24 98.6%, transparent 99.6%), linear-gradient(#02030a, #0a0a1f)`,
   },
   {
     id: 'blossom',

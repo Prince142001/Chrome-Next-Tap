@@ -13,6 +13,7 @@ import { HackerBackdrop } from './HackerBackdrop';
 import { LiquidBackdrop } from './LiquidBackdrop';
 import { NeonBackdrop } from './NeonBackdrop';
 import { RainBackdrop } from './RainBackdrop';
+import { SolarBackdrop } from './SolarBackdrop';
 import { StudioBackdrop } from './StudioBackdrop';
 
 /** Base colour + three aurora colours for each part of the day. */
@@ -78,6 +79,7 @@ function Layer({ bg, dark }: { bg: BackgroundValue; dark: boolean }) {
       if (w.animated === 'rain') return <RainBackdrop dark={dark} />;
       if (w.animated === 'cosmos') return <CosmosBackdrop dark={dark} />;
       if (w.animated === 'blossom') return <BlossomBackdrop dark={dark} />;
+      if (w.animated === 'solar') return <SolarBackdrop dark={dark} />;
       return <div className="absolute inset-0" style={{ background: w.css }} />;
     }
     case 'color':
