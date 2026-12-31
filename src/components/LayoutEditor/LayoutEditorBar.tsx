@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Check, PencilRuler, RotateCcw } from 'lucide-react';
+import { glide } from '@/lib/motion';
 import { useSettings } from '@/store/settings';
 import { useUI } from '@/store/ui';
 
@@ -11,7 +12,7 @@ export function LayoutEditorBar() {
 
   useEffect(() => {
     if (!editing) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('[data-modal]') && setEditing(false);
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('[data-modal]') && glide(() => setEditing(false));
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [editing, setEditing]);
@@ -33,14 +34,14 @@ export function LayoutEditorBar() {
       </div>
       <button
         type="button"
-        onClick={resetSections}
+        onClick={() => glide(resetSections)}
         className="flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-900/5 dark:text-slate-300 dark:hover:bg-white/10"
       >
         <RotateCcw size={14} /> Reset
       </button>
       <button
         type="button"
-        onClick={() => setEditing(false)}
+        onClick={() => glide(() => setEditing(false))}
         className="flex shrink-0 items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-accent/30 transition hover:brightness-110"
       >
         <Check size={15} /> Done

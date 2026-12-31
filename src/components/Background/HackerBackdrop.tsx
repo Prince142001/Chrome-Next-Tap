@@ -73,20 +73,24 @@ export function HackerBackdrop({ dark }: { dark: boolean }) {
 
   return (
     <div className={`hacker-backdrop absolute inset-0 overflow-hidden ${dark ? 'is-dark' : 'is-light'}`}>
-      <div className="hacker-glow absolute inset-0" />
-      <div className="hacker-hex">
-        <div className="hex-scroll">
-          <HexBlock />
-          <HexBlock />
+      <div className="hacker-glow absolute inset-0" data-depth="1" />
+      <div className="absolute inset-0" data-depth="0.6">
+        <div className="hacker-hex">
+          <div className="hex-scroll">
+            <HexBlock />
+            <HexBlock />
+          </div>
         </div>
       </div>
-      <div className="hacker-radar">
-        <div className="radar-sweep" />
-        <span className="radar-blip" style={{ top: '30%', left: '62%' }} />
-        <span className="radar-blip" style={{ top: '64%', left: '28%', animationDelay: '1.6s' }} />
-        <span className="radar-blip" style={{ top: '72%', left: '70%', animationDelay: '2.7s' }} />
+      <div className="absolute inset-0" data-depth="0.45">
+        <div className="hacker-radar">
+          <div className="radar-sweep" />
+          <span className="radar-blip" style={{ top: '30%', left: '62%' }} />
+          <span className="radar-blip" style={{ top: '64%', left: '28%', animationDelay: 'calc(1.6s * var(--drift, 1))' }} />
+          <span className="radar-blip" style={{ top: '72%', left: '70%', animationDelay: 'calc(2.7s * var(--drift, 1))' }} />
+        </div>
       </div>
-      <div className="hacker-log">
+      <div className="hacker-log" data-depth="0.25">
         {lines.map((l, i) => (
           <div key={l.id} className={`whitespace-pre ${i === lines.length - 1 ? 'log-new' : ''}`}>
             {l.text}

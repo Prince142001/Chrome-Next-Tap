@@ -22,11 +22,13 @@ export function CreatorBackdrop({ dark }: { dark: boolean }) {
 
   return (
     <div className={`creator-backdrop absolute inset-0 overflow-hidden ${dark ? 'is-dark' : 'is-light'}`}>
-      {/* Out-of-focus studio lights */}
-      <span className="bokeh" style={{ left: '8%', top: '18%', width: '22vmax', background: '#ef4444', animationDuration: '26s' }} />
-      <span className="bokeh" style={{ left: '70%', top: '6%', width: '18vmax', background: '#f97316', animationDuration: '32s' }} />
-      <span className="bokeh" style={{ left: '78%', top: '62%', width: '26vmax', background: '#db2777', animationDuration: '38s' }} />
-      <span className="bokeh" style={{ left: '22%', top: '70%', width: '14vmax', background: '#f59e0b', animationDuration: '30s' }} />
+      {/* Out-of-focus studio lights. They move with the mouse behind the fixed viewfinder, like panning the camera. */}
+      <div className="absolute inset-0" data-depth="1">
+        <span className="bokeh" style={{ left: '8%', top: '18%', width: '22vmax', background: '#ef4444', animationDuration: 'calc(26s * var(--drift, 1))' }} />
+        <span className="bokeh" style={{ left: '70%', top: '6%', width: '18vmax', background: '#f97316', animationDuration: 'calc(32s * var(--drift, 1))' }} />
+        <span className="bokeh" style={{ left: '78%', top: '62%', width: '26vmax', background: '#db2777', animationDuration: 'calc(38s * var(--drift, 1))' }} />
+        <span className="bokeh" style={{ left: '22%', top: '70%', width: '14vmax', background: '#f59e0b', animationDuration: 'calc(30s * var(--drift, 1))' }} />
+      </div>
 
       <div className="creator-thirds absolute inset-0" />
       <div className="creator-vignette absolute inset-0" />

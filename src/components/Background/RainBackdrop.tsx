@@ -34,7 +34,8 @@ const RUNNERS = Array.from({ length: 14 }, () => ({
 export function RainBackdrop({ dark }: { dark: boolean }) {
   return (
     <div className={`rain-backdrop absolute inset-0 overflow-hidden ${dark ? 'is-dark' : 'is-light'}`}>
-      <div className="absolute inset-0">
+      {/* Parallax like a real window: the city moves with your view, the drops on the glass don't. */}
+      <div className="absolute inset-0" data-depth="1">
         {LIGHTS.map((l, i) => (
           <span
             key={i}
@@ -56,12 +57,14 @@ export function RainBackdrop({ dark }: { dark: boolean }) {
       </div>
 
       {/* Rain falling outside. */}
-      <div className="rain-streaks-wrap">
-        <div className="rain-streaks" />
+      <div className="absolute inset-0" data-depth="0.55">
+        <div className="rain-streaks-wrap">
+          <div className="rain-streaks" />
+        </div>
       </div>
 
       <div className="rain-lamp absolute inset-0" />
-      <div className="rain-fog absolute inset-0" />
+      <div className="rain-fog absolute -inset-8" data-depth="0.4" />
 
       {DROPS.map((d, i) => (
         <span key={i} className="rain-drop" style={{ left: `${d.x}%`, top: `${d.y}%`, width: d.s, height: d.s * 1.1 }} />

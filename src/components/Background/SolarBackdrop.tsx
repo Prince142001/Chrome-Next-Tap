@@ -1,3 +1,6 @@
+import { useEffect, useRef, type RefObject } from 'react';
+import { useWallpaperMotion } from '@/hooks/useWallpaperMotion';
+import { onPointerFrame } from '@/lib/pointer';
 import { seeded } from '@/lib/seeded';
 
 /**
@@ -111,63 +114,104 @@ function Body({ p }: { p: Planet }) {
   );
 }
 
+/**
+ * Tilts the orbital plane with the mouse: towards the top you look down on it more (rounder orbits),
+ * towards the bottom more edge-on, and left/right turns it a little. Planets stay round because each
+ * one undoes the squash of its own orbit; only transforms change, so it stays cheap.
+ */
+function useTilt(system: RefObject<HTMLDivElement | null>, enabled: boolean) {
+  useEffect(() => {
+    const node = system.current;
+    if (!enabled || !node) return;
+    const squashed = [...node.querySelectorAll<HTMLElement>('.ss-plane, .ss-orbit')];
+    const unsquashed = [...node.querySelectorAll<HTMLElement>('.ss-planet')];
+    const belt = node.querySelector<SVGSVGElement>('.ss-belt');
+    // Own compositor layers: without them, tilting while the whole system also shifts with the
+    // mouse repaints every orbit and the 780-dot belt each frame (~20 fps instead of 60).
+    const layered = [node, ...squashed, ...(belt ? [belt] : [])];
+    for (const el of layered) el.style.willChange = 'transform';
+    const off = onPointerFrame(({ x, y }) => {
+      const k = K - y * 0.07;
+      node.style.rotate = `${(-8 + x * 4).toFixed(2)}deg`;
+      for (const el of squashed) el.style.scale = `1 ${k.toFixed(4)}`;
+      for (const el of unsquashed) el.style.scale = `1 ${(1 / k).toFixed(4)}`;
+      if (belt) belt.style.scale = `1 ${(k / K).toFixed(4)}`;
+    });
+    return () => {
+      off();
+      node.style.rotate = '';
+      for (const el of [...squashed, ...unsquashed]) el.style.scale = '';
+      if (belt) belt.style.scale = '';
+      for (const el of layered) el.style.willChange = '';
+    };
+  }, [system, enabled]);
+}
+
 export function SolarBackdrop({ dark }: { dark: boolean }) {
+  const systemRef = useRef<HTMLDivElement>(null);
+  useTilt(systemRef, useWallpaperMotion().parallax);
+
   return (
     <div className={`solar-backdrop absolute inset-0 overflow-hidden ${dark ? 'is-dark' : 'is-light'}`}>
       {STARS.map((l, i) => (
-        <div
-          key={i}
-          className="cosmos-stars"
-          style={
-            {
-              backgroundImage: l.bg,
-              backgroundSize: `${l.tile}px ${l.tile}px`,
-              opacity: l.opacity,
-              '--cs-tile': `${l.tile}px`,
-              '--cs-dur': `${l.dur}s`,
-            } as React.CSSProperties
-          }
-        />
+        <div key={i} className="absolute -inset-8" data-depth={i === 0 ? 1 : 0.7}>
+          <div
+            className="cosmos-stars"
+            style={
+              {
+                backgroundImage: l.bg,
+                backgroundSize: `${l.tile}px ${l.tile}px`,
+                opacity: l.opacity,
+                '--cs-tile': `${l.tile}px`,
+                '--cs-dur': `${l.dur}s`,
+              } as React.CSSProperties
+            }
+          />
+        </div>
       ))}
-      {TWINKLES.map((t, i) => (
-        <span
-          key={i}
-          className="cosmos-twinkle"
-          style={{ left: `${t.x}%`, top: `${t.y}%`, width: t.s, height: t.s, '--cs-dur': `${t.dur}s`, '--cs-delay': `${t.delay}s` } as React.CSSProperties}
-        />
-      ))}
+      <div className="absolute inset-0" data-depth="0.85">
+        {TWINKLES.map((t, i) => (
+          <span
+            key={i}
+            className="cosmos-twinkle"
+            style={{ left: `${t.x}%`, top: `${t.y}%`, width: t.s, height: t.s, '--cs-dur': `${t.dur}s`, '--cs-delay': `${t.delay}s` } as React.CSSProperties}
+          />
+        ))}
+      </div>
 
-      <div className="ss-system" style={{ '--ss-k': K } as React.CSSProperties}>
-        {/* Orbit lines on the squashed plane, behind everything. */}
-        <div className="ss-plane">
+      <div className="absolute inset-0" data-depth="0.3">
+        <div ref={systemRef} className="ss-system" style={{ '--ss-k': K } as React.CSSProperties}>
+          {/* Orbit lines on the squashed plane, behind everything. */}
+          <div className="ss-plane">
+            {PLANETS.map((p) => (
+              <span key={p.id} className="ss-track" style={{ '--ss-r': `${p.r}vmax` } as React.CSSProperties} />
+            ))}
+          </div>
+          <svg
+            className="ss-belt"
+            viewBox={`${-BELT_BOX} ${-BELT_BOX * K} ${BELT_BOX * 2} ${BELT_BOX * 2 * K}`}
+            style={{ '--ss-r': `${BELT_BOX}vmax` } as React.CSSProperties}
+            aria-hidden
+          >
+            {BELT_ROCKS.map((d, i) => (
+              <circle key={i} cx={d.x} cy={d.y} r={d.r} opacity={d.o} />
+            ))}
+          </svg>
+
+          <div className="ss-sun">
+            <span className="ss-sun-surface" />
+          </div>
+
           {PLANETS.map((p) => (
-            <span key={p.id} className="ss-track" style={{ '--ss-r': `${p.r}vmax` } as React.CSSProperties} />
-          ))}
-        </div>
-        <svg
-          className="ss-belt"
-          viewBox={`${-BELT_BOX} ${-BELT_BOX * K} ${BELT_BOX * 2} ${BELT_BOX * 2 * K}`}
-          style={{ '--ss-r': `${BELT_BOX}vmax` } as React.CSSProperties}
-          aria-hidden
-        >
-          {BELT_ROCKS.map((d, i) => (
-            <circle key={i} cx={d.x} cy={d.y} r={d.r} opacity={d.o} />
-          ))}
-        </svg>
-
-        <div className="ss-sun">
-          <span className="ss-sun-surface" />
-        </div>
-
-        {PLANETS.map((p) => (
-          <div key={p.id} className="ss-orbit" style={timing(p.dur, p.phase)}>
-            <div className="ss-arm">
-              <div className="ss-planet" style={{ '--ss-r': `${p.r}vmax`, '--ss-size': `${p.size}vmin` } as React.CSSProperties}>
-                <Body p={p} />
+            <div key={p.id} className="ss-orbit" style={timing(p.dur, p.phase)}>
+              <div className="ss-arm">
+                <div className="ss-planet" style={{ '--ss-r': `${p.r}vmax`, '--ss-size': `${p.size}vmin` } as React.CSSProperties}>
+                  <Body p={p} />
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
       <div className="ss-vignette absolute inset-0" />
     </div>

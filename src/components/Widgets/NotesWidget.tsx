@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { ArrowLeft, Pin, Plus, StickyNote, Trash2 } from 'lucide-react';
 import { relativeTime } from '@/lib/time';
 import { sortNotes, useNotes } from '@/store/notes';
+import { quoted, undoToast } from '@/store/toast';
 import { WidgetCard, widgetIconButton } from './WidgetCard';
 
 export function NotesWidget() {
-  const { notes, add, update, togglePin, remove } = useNotes();
+  const { notes, add, update, togglePin, remove, restore } = useNotes();
   const [editingId, setEditingId] = useState<string | null>(null);
   const editing = notes.find((n) => n.id === editingId);
 
@@ -39,8 +40,10 @@ export function NotesWidget() {
               type="button"
               className={`${widgetIconButton} hover:text-red-500`}
               onClick={() => {
-                remove(editing.id);
+                const note = editing;
+                remove(note.id);
                 setEditingId(null);
+                if (note.text.trim()) undoToast(`${quoted(note.text.trim().split('\n')[0])} deleted`, () => restore(note));
               }}
               aria-label="Delete note"
               title="Delete"

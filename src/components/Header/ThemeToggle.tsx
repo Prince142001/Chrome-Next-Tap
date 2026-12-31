@@ -1,6 +1,7 @@
 import { Monitor, Moon, Sun } from 'lucide-react';
 import { IconButton } from '@/components/ui/IconButton';
 import type { ThemeMode } from '@/data/themes';
+import { reveal } from '@/lib/motion';
 import { useSettings } from '@/store/settings';
 
 const NEXT: Record<ThemeMode, ThemeMode> = { light: 'dark', dark: 'system', system: 'light' };
@@ -14,7 +15,7 @@ export function ThemeToggle() {
   return (
     <IconButton
       label={`Theme: ${LABEL[mode]} (switch to ${LABEL[NEXT[mode]]})`}
-      onClick={() => updateAppearance({ mode: NEXT[mode] })}
+      onClick={() => reveal(() => updateAppearance({ mode: NEXT[mode] }))}
     >
       <Icon size={18} />
     </IconButton>

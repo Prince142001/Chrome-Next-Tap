@@ -1,11 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { getWallpaper, randomWallpaper } from '@/data/wallpapers';
 import type { Background as BackgroundValue } from '@/data/themes';
 import { useDayPhase, type DayPhase } from '@/hooks/useDayPhase';
 import { useImageUrl } from '@/hooks/useImageUrl';
 import { useResolvedDark } from '@/hooks/useResolvedDark';
+import { useWallpaperMotion } from '@/hooks/useWallpaperMotion';
+import { onPointerFrame } from '@/lib/pointer';
 import { useSettings } from '@/store/settings';
+import { useUI } from '@/store/ui';
 import { BlossomBackdrop } from './BlossomBackdrop';
+import { INTERACTIVE, clickFxFor, spawnClickFx, type ClickFx } from './clickEffects';
 import { CodeBackdrop } from './CodeBackdrop';
 import { CosmosBackdrop } from './CosmosBackdrop';
 import { CreatorBackdrop } from './CreatorBackdrop';
@@ -39,11 +43,56 @@ function LivingBackdrop({ dark }: { dark: boolean }) {
   const opacity = dark ? 0.7 : 0.85;
   return (
     <div className="absolute inset-0 transition-colors duration-[3000ms]" style={{ backgroundColor: base }}>
-      <div className="aurora-blob -top-[30vmax] -left-[20vmax]" style={{ '--blob': a, opacity } as React.CSSProperties} />
-      <div className="aurora-blob -right-[25vmax] -bottom-[35vmax]" style={{ '--blob': b, opacity } as React.CSSProperties} />
-      <div className="aurora-blob top-[10vh] left-[30vw]" style={{ '--blob': c, opacity: opacity * 0.7 } as React.CSSProperties} />
+      <div className="absolute inset-0" data-depth="0.8">
+        <div className="aurora-blob -top-[30vmax] -left-[20vmax]" style={{ '--blob': a, opacity } as React.CSSProperties} />
+        <div className="aurora-blob -right-[25vmax] -bottom-[35vmax]" style={{ '--blob': b, opacity } as React.CSSProperties} />
+        <div className="aurora-blob top-[10vh] left-[30vw]" style={{ '--blob': c, opacity: opacity * 0.7 } as React.CSSProperties} />
+      </div>
     </div>
   );
+}
+
+/** Pixels a layer with data-depth="1" moves when the mouse is at the edge of the window. */
+const PARALLAX_SHIFT = 26;
+
+/**
+ * Moves every [data-depth] layer of the wallpaper with the (smoothed) mouse, farther layers more,
+ * like looking through a window: data-depth="x" or "x y" (separate horizontal/vertical depth).
+ */
+function useParallax(root: RefObject<HTMLDivElement | null>, enabled: boolean, layerKey: string) {
+  useEffect(() => {
+    const node = root.current;
+    if (!enabled || !node) return;
+    const layers = [...node.querySelectorAll<HTMLElement>('[data-depth]')].map((el) => {
+      const [dx, dy = dx] = el.dataset.depth!.split(' ').map(Number);
+      return { el, dx: dx * PARALLAX_SHIFT, dy: dy * PARALLAX_SHIFT };
+    });
+    const off = onPointerFrame(({ x, y }) => {
+      for (const l of layers) l.el.style.transform = `translate3d(${(x * l.dx).toFixed(2)}px, ${(y * l.dy).toFixed(2)}px, 0)`;
+    });
+    return () => {
+      off();
+      for (const l of layers) l.el.style.transform = '';
+    };
+  }, [root, enabled, layerKey]);
+}
+
+/** True when the element holds text itself (clicking it is for selecting text, not the wallpaper). */
+const holdsText = (el: Element) => [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim());
+
+/** Plays the wallpaper's click effect when you click an empty spot of the page. */
+function useClickEffects(layer: RefObject<HTMLDivElement | null>, kind: ClickFx | null) {
+  useEffect(() => {
+    if (!kind) return;
+    const onDown = (e: PointerEvent) => {
+      const target = e.target as Element | null;
+      if (e.button !== 0 || !layer.current || !target?.closest) return;
+      if (useUI.getState().settingsOpen || target.closest(INTERACTIVE) || holdsText(target) || document.querySelector('[data-modal]')) return;
+      spawnClickFx(layer.current, kind, e.clientX, e.clientY);
+    };
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
+  }, [layer, kind]);
 }
 
 /** Fine film grain for a tactile, printed feel. */
@@ -80,19 +129,20 @@ function Layer({ bg, dark }: { bg: BackgroundValue; dark: boolean }) {
       if (w.animated === 'cosmos') return <CosmosBackdrop dark={dark} />;
       if (w.animated === 'blossom') return <BlossomBackdrop dark={dark} />;
       if (w.animated === 'solar') return <SolarBackdrop dark={dark} />;
-      return <div className="absolute inset-0" style={{ background: w.css }} />;
+      // Still wallpapers float gently with the mouse; the extra bleed keeps the edges covered.
+      return <div className="absolute -inset-10" data-depth="0.5" style={{ background: w.css }} />;
     }
     case 'color':
       return <div className="absolute inset-0" style={{ backgroundColor: bg.color }} />;
     case 'gradient':
-      return <div className="absolute inset-0" style={{ background: `linear-gradient(${bg.angle}deg, ${bg.from}, ${bg.to})` }} />;
+      return <div className="absolute -inset-10" data-depth="0.5" style={{ background: `linear-gradient(${bg.angle}deg, ${bg.from}, ${bg.to})` }} />;
     case 'image': {
       const src = bg.imageId ? uploadedUrl : bg.url;
       return (
-        <>
+        <div className="absolute -inset-10" data-depth="0.5">
           <div className="absolute inset-0 bg-slate-300 dark:bg-slate-900" />
           {src && <ImageLayer key={src} src={src} />}
-        </>
+        </div>
       );
     }
   }
@@ -101,12 +151,18 @@ function Layer({ bg, dark }: { bg: BackgroundValue; dark: boolean }) {
 export function Background() {
   const { background, randomWallpaper: random, overlay, grain } = useSettings((s) => s.appearance);
   const dark = useResolvedDark();
+  const motion = useWallpaperMotion();
   // Chosen once per new tab, so it doesn't change while you're looking at it.
   const [randomId] = useState(() => randomWallpaper(dark).id);
   const bg: BackgroundValue = random ? { type: 'preset', id: randomId } : background;
+  const rootRef = useRef<HTMLDivElement>(null);
+  const fxRef = useRef<HTMLDivElement>(null);
+
+  useParallax(rootRef, motion.parallax, `${JSON.stringify(bg)}:${dark}`);
+  useClickEffects(fxRef, motion.clickFx ? clickFxFor(bg.type === 'preset' ? getWallpaper(bg.id) : null) : null);
 
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div ref={rootRef} aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
       <Layer bg={bg} dark={dark} />
       {overlay > 0 && (
         <div
@@ -114,6 +170,7 @@ export function Background() {
           style={{ backgroundColor: dark ? `rgb(0 0 0 / ${overlay / 100})` : `rgb(255 255 255 / ${overlay / 100})` }}
         />
       )}
+      <div ref={fxRef} className={`fx-layer absolute inset-0 overflow-hidden ${dark ? 'is-dark' : 'is-light'}`} />
       {grain && (
         <div className="absolute inset-0 mix-blend-overlay" style={{ backgroundImage: GRAIN, opacity: dark ? 0.35 : 0.5 }} />
       )}

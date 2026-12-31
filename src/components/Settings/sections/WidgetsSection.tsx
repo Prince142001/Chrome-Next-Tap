@@ -4,6 +4,7 @@ import { Segmented } from '@/components/ui/Segmented';
 import { Slider } from '@/components/ui/Slider';
 import { Toggle } from '@/components/ui/Toggle';
 import { WIDGETS, type WidgetMeta } from '@/data/widgets';
+import { glide } from '@/lib/motion';
 import { hasPermissions, removePermissions, requestPermissions } from '@/lib/permissions';
 import type { TempUnit } from '@/lib/weather';
 import { usePomodoro } from '@/store/pomodoro';
@@ -76,7 +77,7 @@ export function WidgetsSection() {
   const { enabled, setEnabled } = useWidgets();
 
   const toggle = async (w: WidgetMeta, on: boolean) => {
-    setEnabled(w.id, on);
+    glide(() => setEnabled(w.id, on));
     if (!w.permissions) return;
     // Ask while we still have the click's user gesture; drop access again when the widget is turned off.
     if (on) await requestPermissions(w.permissions);

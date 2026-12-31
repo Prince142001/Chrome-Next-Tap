@@ -109,12 +109,14 @@ const CodeBlock = memo(function CodeBlock() {
 export function CodeBackdrop({ dark }: { dark: boolean }) {
   return (
     <div className={`code-backdrop absolute inset-0 ${dark ? 'is-dark' : 'is-light'}`}>
-      <div className="code-grid absolute inset-0" />
-      <div className="code-glow absolute inset-0" />
-      <div className="code-source">
-        <div className="code-scroll">
-          <CodeBlock />
-          <CodeBlock />
+      <div className="code-grid absolute -inset-8" data-depth="0.8" />
+      <div className="code-glow absolute inset-0" data-depth="1" />
+      <div className="absolute inset-0" data-depth="0.35">
+        <div className="code-source">
+          <div className="code-scroll">
+            <CodeBlock />
+            <CodeBlock />
+          </div>
         </div>
       </div>
       <div className="code-vignette absolute inset-0" />

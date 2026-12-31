@@ -50,42 +50,46 @@ export function LiquidBackdrop({ dark }: { dark: boolean }) {
       {/* Soft colour wash behind the liquid, so the gaps aren't flat. */}
       <div className="liquid-wash absolute inset-0" />
 
-      <div className="liquid-goo">
-        {BLOBS.map((b, i) => (
-          <div
+      <div className="absolute inset-0" data-depth="0.6">
+        <div className="liquid-goo">
+          {BLOBS.map((b, i) => (
+            <div
+              key={i}
+              className={`liquid-blob lq-path-${b.path}`}
+              style={
+                {
+                  left: `${b.x}%`,
+                  top: `${b.y}%`,
+                  width: `${b.size}vmax`,
+                  height: `${b.size}vmax`,
+                  background: b.color,
+                  '--lq-dur': `${b.dur}s`,
+                  '--lq-delay': `${b.delay}s`,
+                } as React.CSSProperties
+              }
+            />
+          ))}
+        </div>
+      </div>
+
+      <div className="absolute inset-0" data-depth="0.25">
+        {BUBBLES.map(([left, size, dur, delay, sway], i) => (
+          <span
             key={i}
-            className={`liquid-blob lq-path-${b.path}`}
+            className="liquid-bubble"
             style={
               {
-                left: `${b.x}%`,
-                top: `${b.y}%`,
-                width: `${b.size}vmax`,
-                height: `${b.size}vmax`,
-                background: b.color,
-                '--lq-dur': `${b.dur}s`,
-                '--lq-delay': `${b.delay}s`,
+                left: `${left}%`,
+                width: size,
+                height: size,
+                '--lq-dur': `${dur}s`,
+                '--lq-delay': `${delay}s`,
+                '--lq-sway': `${sway}px`,
               } as React.CSSProperties
             }
           />
         ))}
       </div>
-
-      {BUBBLES.map(([left, size, dur, delay, sway], i) => (
-        <span
-          key={i}
-          className="liquid-bubble"
-          style={
-            {
-              left: `${left}%`,
-              width: size,
-              height: size,
-              '--lq-dur': `${dur}s`,
-              '--lq-delay': `${delay}s`,
-              '--lq-sway': `${sway}px`,
-            } as React.CSSProperties
-          }
-        />
-      ))}
 
       <div className="liquid-sheen absolute inset-0" />
     </div>

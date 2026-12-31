@@ -22,6 +22,8 @@ interface TodosState {
   update: (id: string, patch: Partial<Pick<Todo, 'text' | 'priority' | 'due'>>) => void;
   remove: (id: string) => void;
   clearDone: () => void;
+  /** Brings deleted tasks back (Undo). */
+  restore: (todos: Todo[]) => void;
 }
 
 const RANK: Record<Priority, number> = { high: 0, medium: 1, low: 2 };
@@ -46,6 +48,11 @@ export const useTodos = create<TodosState>()(
       update: (id, patch) => set((s) => ({ todos: s.todos.map((t) => (t.id === id ? { ...t, ...patch } : t)) })),
       remove: (id) => set((s) => ({ todos: s.todos.filter((t) => t.id !== id) })),
       clearDone: () => set((s) => ({ todos: s.todos.filter((t) => !t.done) })),
+      restore: (todos) =>
+        set((s) => {
+          const have = new Set(s.todos.map((t) => t.id));
+          return { todos: [...s.todos, ...todos.filter((t) => !have.has(t.id))] };
+        }),
     }),
     { name: 'nextab-todos', version: 1, storage: createJSONStorage(() => extensionStorage), partialize: ({ todos }) => ({ todos }) },
   ),

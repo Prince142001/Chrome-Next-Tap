@@ -4,7 +4,8 @@ import { SortableContext, rectSortingStrategy, useSortable } from '@dnd-kit/sort
 import { CSS } from '@dnd-kit/utilities';
 import { EyeOff, GripVertical, Plus, StretchHorizontal } from 'lucide-react';
 import { WIDGETS, type WidgetId } from '@/data/widgets';
-import { useSortSensors } from '@/lib/dnd';
+import { SPRING_TRANSITION, useDropSettle, useSortSensors } from '@/lib/dnd';
+import { glide } from '@/lib/motion';
 import { useUI } from '@/store/ui';
 import { useWidgets } from '@/store/widgets';
 import { ClosedTabsWidget } from './ClosedTabsWidget';
@@ -31,17 +32,19 @@ const tool =
 /** A widget in edit mode: draggable, with widen / hide controls over a non-interactive preview. */
 function EditableWidget({ id, wide }: { id: WidgetId; wide: boolean }) {
   const { setEnabled, toggleWide } = useWidgets();
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id, transition: SPRING_TRANSITION });
+  const settling = useDropSettle(isDragging);
   const Widget = COMPONENTS[id];
   const name = WIDGETS.find((w) => w.id === id)!.name;
 
   return (
     <div
       ref={setNodeRef}
+      data-glide={`widget-${id}`}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={`relative ${wide ? 'sm:col-span-2' : ''} ${isDragging ? 'z-20 opacity-80' : ''}`}
+      className={`relative ${wide ? 'sm:col-span-2' : ''} ${isDragging ? 'z-20' : ''}`}
     >
-      <div className="pointer-events-none select-none">
+      <div className={`drag-lift pointer-events-none select-none ${isDragging ? 'is-lifted' : ''} ${settling ? 'is-settling' : ''}`}>
         <Widget />
       </div>
       <div className="absolute inset-0 rounded-3xl outline-2 outline-accent/60 outline-dashed" />
@@ -59,14 +62,14 @@ function EditableWidget({ id, wide }: { id: WidgetId; wide: boolean }) {
         <button
           type="button"
           className={`${tool} ${wide ? 'text-accent!' : ''}`}
-          onClick={() => toggleWide(id)}
+          onClick={() => glide(() => toggleWide(id))}
           aria-pressed={wide}
           aria-label={`${wide ? 'Narrow' : 'Widen'} ${name}`}
           title={wide ? 'Normal width' : 'Span two columns'}
         >
           <StretchHorizontal size={15} />
         </button>
-        <button type="button" className={tool} onClick={() => setEnabled(id, false)} aria-label={`Hide ${name}`} title="Hide widget">
+        <button type="button" className={tool} onClick={() => glide(() => setEnabled(id, false))} aria-label={`Hide ${name}`} title="Hide widget">
           <EyeOff size={15} />
         </button>
       </div>
@@ -92,7 +95,7 @@ export function WidgetRow() {
           {active.map((id) => {
             const Widget = COMPONENTS[id];
             return (
-              <div key={id} className={wide.includes(id) ? 'sm:col-span-2' : ''}>
+              <div key={id} data-glide={`widget-${id}`} className={wide.includes(id) ? 'sm:col-span-2' : ''}>
                 <Widget />
               </div>
             );
@@ -116,6 +119,7 @@ export function WidgetRow() {
             ))}
             <button
               type="button"
+              data-glide="widget-add"
               onClick={() => openSettings('widgets')}
               className="flex min-h-44 flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-slate-400/50 text-sm font-medium text-slate-500 transition hover:border-accent hover:text-accent dark:text-slate-400"
             >

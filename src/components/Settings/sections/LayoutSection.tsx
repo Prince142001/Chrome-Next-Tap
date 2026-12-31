@@ -1,5 +1,6 @@
 import { Check, PencilRuler } from 'lucide-react';
 import { Toggle } from '@/components/ui/Toggle';
+import { glide } from '@/lib/motion';
 import type { Layout } from '@/data/themes';
 import { useSettings } from '@/store/settings';
 import { useUI } from '@/store/ui';
@@ -87,7 +88,7 @@ export function LayoutSection() {
                 type="button"
                 role="radio"
                 aria-checked={active}
-                onClick={() => update({ layout: value })}
+                onClick={() => glide(() => update({ layout: value }))}
                 className={`overflow-hidden rounded-xl border-2 text-left transition ${active ? 'border-accent' : 'border-transparent hover:border-slate-400/40'}`}
               >
                 <div className={`relative h-24 ${active ? 'bg-accent/15 text-accent' : 'bg-slate-900/5 text-slate-500 dark:bg-white/5 dark:text-slate-300'}`}>
@@ -111,7 +112,7 @@ export function LayoutSection() {
       <Group title="Arrange & hide" description="Reorder or hide the clock, search, shortcuts and widgets, drag widgets around and make them wider — right on the page.">
         <button
           type="button"
-          onClick={() => setEditingLayout(true)}
+          onClick={() => glide(() => setEditingLayout(true))}
           className="flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white transition hover:brightness-110"
         >
           <PencilRuler size={15} /> Edit layout on the page

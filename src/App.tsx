@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Dock } from '@/components/AppLauncher/Dock';
 import { Background } from '@/components/Background/Background';
 import { BookmarkGrid } from '@/components/BookmarkGrid/BookmarkGrid';
@@ -9,6 +9,7 @@ import { LayoutEditorBar } from '@/components/LayoutEditor/LayoutEditorBar';
 import { SearchBar } from '@/components/SearchBar/SearchBar';
 import { SettingsPanel } from '@/components/Settings/SettingsPanel';
 import { StatusBar } from '@/components/StatusBar/StatusBar';
+import { Toaster } from '@/components/ui/Toaster';
 import { WidgetRow } from '@/components/Widgets/WidgetRow';
 import { useApplyAppearance } from '@/hooks/useApplyAppearance';
 import { useSpotlight } from '@/hooks/useSpotlight';
@@ -38,6 +39,7 @@ function Main({ layout }: { layout: Layout }) {
     ids.map((id, i) => (
       <div
         key={id}
+        data-glide={id}
         // The search block is raised so its engine dropdown stays above the blocks after it
         // (every .reveal wrapper is its own stacking context).
         className={`reveal w-full ${id === 'search' ? 'relative z-20' : ''} ${extra?.[id] ?? ''}`}
@@ -83,9 +85,21 @@ function Main({ layout }: { layout: Layout }) {
   }
 }
 
+/**
+ * Marks the page as "entered" once the opening animation has played, so blocks that re-mount later
+ * (switching layout, moving a block) appear in place instead of playing it again.
+ */
+function useEnteredFlag() {
+  useEffect(() => {
+    const id = setTimeout(() => (document.documentElement.dataset.entered = ''), 1600);
+    return () => clearTimeout(id);
+  }, []);
+}
+
 export default function App() {
   useApplyAppearance();
   useSpotlight();
+  useEnteredFlag();
   const layout = useSettings((s) => s.layout);
   const showDock = useSettings((s) => s.showDock);
   const hasPinned = useApps((s) => s.apps.some((a) => a.pinned));
@@ -110,6 +124,7 @@ export default function App() {
       <StatusBar />
       <LayoutEditorBar />
       <SettingsPanel />
+      <Toaster />
     </div>
   );
 }

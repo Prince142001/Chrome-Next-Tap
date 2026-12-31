@@ -2,6 +2,7 @@ import { LayoutDashboard, Palette, PencilRuler, Settings } from 'lucide-react';
 import { AppLauncher } from '@/components/AppLauncher/AppLauncher';
 import { IconButton } from '@/components/ui/IconButton';
 import { Logo } from '@/components/ui/Logo';
+import { glide } from '@/lib/motion';
 import { useSettings } from '@/store/settings';
 import { useUI } from '@/store/ui';
 import { ProfileSwitcher } from './ProfileSwitcher';
@@ -31,7 +32,7 @@ export function Header() {
       </div>
       <nav className="glass flex items-center gap-0.5 rounded-full p-1" aria-label="Toolbar">
         <ProfileSwitcher />
-        <IconButton label="Edit layout" onClick={() => setEditingLayout(true)}>
+        <IconButton label="Edit layout" onClick={() => glide(() => setEditingLayout(true))}>
           <PencilRuler size={18} />
         </IconButton>
         <IconButton label="Widgets" onClick={() => openSettings('widgets')}>

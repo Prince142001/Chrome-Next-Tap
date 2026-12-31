@@ -20,6 +20,7 @@ import { useImageUrl } from '@/hooks/useImageUrl';
 import { isImageFile, prepareWallpaper } from '@/lib/image';
 import { deleteImage, listImageIds, putImage } from '@/lib/imageDb';
 import { newId } from '@/lib/id';
+import { reveal } from '@/lib/motion';
 import { normalizeUrl } from '@/lib/url';
 import { useSettings } from '@/store/settings';
 import { ColorField, Group } from '../parts';
@@ -116,13 +117,13 @@ function ThemeGallery() {
       <ThemeHeading>Classic</ThemeHeading>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {BUILT_IN_THEMES.filter((t) => !t.tagline).map((t) => (
-          <ThemeCard key={t.id} theme={t} active={isActive(t)} onApply={() => applyTheme(t)} />
+          <ThemeCard key={t.id} theme={t} active={isActive(t)} onApply={() => reveal(() => applyTheme(t))} />
         ))}
       </div>
       <ThemeHeading>Made for you</ThemeHeading>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {BUILT_IN_THEMES.filter((t) => t.tagline).map((t) => (
-          <ThemeCard key={t.id} theme={t} active={isActive(t)} onApply={() => applyTheme(t)} />
+          <ThemeCard key={t.id} theme={t} active={isActive(t)} onApply={() => reveal(() => applyTheme(t))} />
         ))}
       </div>
       {savedThemes.length > 0 && (
@@ -134,7 +135,7 @@ function ThemeGallery() {
                 key={t.id}
                 theme={t}
                 active={isActive(t)}
-                onApply={() => applyTheme(t)}
+                onApply={() => reveal(() => applyTheme(t))}
                 onDelete={() => deleteTheme(t.id)}
               />
             ))}
@@ -340,14 +341,16 @@ function BackgroundPicker() {
                     css={w.css}
                     label={w.name}
                     active={!appearance.randomWallpaper && bg.type === 'preset' && bg.id === w.id}
-                    onClick={() => {
-                      // Switch light/dark to match static wallpapers so text stays readable (animated ones adapt).
-                      updateAppearance({
-                        background: { type: 'preset', id: w.id },
-                        randomWallpaper: false,
-                        ...(w.animated ? {} : { mode: w.tone }),
-                      });
-                    }}
+                    onClick={() =>
+                      reveal(() =>
+                        // Switch light/dark to match static wallpapers so text stays readable (animated ones adapt).
+                        updateAppearance({
+                          background: { type: 'preset', id: w.id },
+                          randomWallpaper: false,
+                          ...(w.animated ? {} : { mode: w.tone }),
+                        }),
+                      )
+                    }
                   />
                   <p className="truncate text-center text-[11px] text-slate-500 dark:text-slate-400">{w.name}</p>
                 </div>
@@ -356,7 +359,7 @@ function BackgroundPicker() {
             <Toggle
               label="Random wallpaper on every new tab"
               checked={appearance.randomWallpaper}
-              onChange={(v) => updateAppearance({ randomWallpaper: v })}
+              onChange={(v) => reveal(() => updateAppearance({ randomWallpaper: v }))}
             />
             {appearance.randomWallpaper && (
               <p className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
@@ -370,7 +373,7 @@ function BackgroundPicker() {
           <div className="space-y-3">
             <div className="grid grid-cols-6 gap-2">
               {COLOR_SWATCHES.map((c) => (
-                <Swatch key={c} css={c} label={c} active={bg.type === 'color' && bg.color === c} onClick={() => setBg({ type: 'color', color: c })} dashed />
+                <Swatch key={c} css={c} label={c} active={bg.type === 'color' && bg.color === c} onClick={() => reveal(() => setBg({ type: 'color', color: c }))} dashed />
               ))}
             </div>
             <ColorField label="Custom color" value={color} onChange={(c) => setBg({ type: 'color', color: c })} />
@@ -386,7 +389,7 @@ function BackgroundPicker() {
                   css={`linear-gradient(135deg, ${from}, ${to})`}
                   label={`Gradient ${from} to ${to}`}
                   active={bg.type === 'gradient' && bg.from === from && bg.to === to}
-                  onClick={() => setBg({ type: 'gradient', from, to, angle: gradient.angle })}
+                  onClick={() => reveal(() => setBg({ type: 'gradient', from, to, angle: gradient.angle }))}
                 />
               ))}
             </div>
@@ -418,7 +421,7 @@ export function AppearanceSection() {
         <Segmented<ThemeMode>
           label="Color mode"
           value={a.mode}
-          onChange={(mode) => set({ mode })}
+          onChange={(mode) => reveal(() => set({ mode }))}
           options={[
             { value: 'light', label: 'Light' },
             { value: 'dark', label: 'Dark' },
@@ -434,7 +437,7 @@ export function AppearanceSection() {
         <Segmented<Skin>
           label="Interface style"
           value={a.skin}
-          onChange={(skin) => set({ skin })}
+          onChange={(skin) => reveal(() => set({ skin }))}
           options={[
             { value: 'default', label: 'Default' },
             { value: 'developer', label: 'Developer' },
@@ -452,7 +455,7 @@ export function AppearanceSection() {
             <button
               key={c}
               type="button"
-              onClick={() => set({ accent: c })}
+              onClick={() => reveal(() => set({ accent: c }))}
               aria-label={`Accent ${c}`}
               aria-pressed={a.accent === c}
               className={`size-8 rounded-full ring-offset-2 ring-offset-white transition dark:ring-offset-slate-900 ${a.accent === c ? 'ring-2 ring-slate-900 dark:ring-white' : 'hover:scale-110'}`}
@@ -476,7 +479,7 @@ export function AppearanceSection() {
             <button
               key={f.id}
               type="button"
-              onClick={() => set({ font: f.id })}
+              onClick={() => reveal(() => set({ font: f.id }))}
               aria-pressed={a.font === f.id}
               style={{ fontFamily: f.stack }}
               className={`rounded-lg border-2 px-3 py-2.5 text-left transition ${a.font === f.id ? 'border-accent bg-accent/10' : 'border-transparent bg-slate-900/5 hover:border-slate-400/40 dark:bg-white/5'}`}

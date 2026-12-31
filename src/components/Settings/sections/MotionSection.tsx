@@ -77,9 +77,9 @@ export function MotionSection() {
 
       <Group title="Background & entrance">
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-          <span>Background drift</span>
+          <span>Wallpaper speed</span>
           <Segmented<Motion['background']>
-            label="Background drift"
+            label="Wallpaper speed"
             value={m.background}
             onChange={(background) => updateMotion({ background })}
             options={[
@@ -90,7 +90,7 @@ export function MotionSection() {
             ]}
           />
         </div>
-        <p className="text-[11px] text-slate-500 dark:text-slate-400">Applies to the animated “Living” wallpaper.</p>
+        <p className="text-[11px] text-slate-500 dark:text-slate-400">How fast every animated wallpaper moves. Off holds it still.</p>
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-sm">
           <span>New-tab entrance</span>
           <Segmented<Motion['entrance']>
@@ -108,8 +108,29 @@ export function MotionSection() {
       </Group>
 
       <Group title="Interaction">
-        <Toggle label="Glow and lift on hover" checked={m.hover} onChange={(hover) => updateMotion({ hover })} />
+        <Toggle label="Glow, lift and tilt on hover" checked={m.hover} onChange={(hover) => updateMotion({ hover })} />
         <Toggle label="Magnify dock icons" checked={m.magnify} onChange={(magnify) => updateMotion({ magnify })} />
+      </Group>
+
+      <Group title="Effects">
+        <Toggle
+          label="Animate theme and layout changes"
+          description="A new look spreads out from where you click, and blocks glide to their new places."
+          checked={m.transitions}
+          onChange={(transitions) => updateMotion({ transitions })}
+        />
+        <Toggle
+          label="Wallpaper follows the mouse"
+          description="Its layers shift with depth as you move the mouse."
+          checked={m.parallax}
+          onChange={(parallax) => updateMotion({ parallax })}
+        />
+        <Toggle
+          label="Click effects on the wallpaper"
+          description="Click an empty spot for a little effect that suits the wallpaper."
+          checked={m.clickFx}
+          onChange={(clickFx) => updateMotion({ clickFx })}
+        />
       </Group>
 
       <Group title="Everything" description="Turns off every animation and transition at once (also follows your system’s reduce-motion setting).">

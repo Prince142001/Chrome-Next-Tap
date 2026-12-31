@@ -6,6 +6,7 @@ import { Toggle } from '@/components/ui/Toggle';
 import { ghostButton, inputClass, primaryButton } from '@/components/ui/field';
 import { normalizeUrl, titleFromUrl } from '@/lib/url';
 import { useBookmarks, type Bookmark } from '@/store/bookmarks';
+import { quoted, undoToast } from '@/store/toast';
 
 interface Props {
   /** Bookmark being edited; omit to create a new one. */
@@ -14,7 +15,7 @@ interface Props {
 }
 
 export function BookmarkDialog({ bookmark, onClose }: Props) {
-  const { add, update, remove, folders, activeFolderId } = useBookmarks();
+  const { add, update, remove, restore, folders, activeFolderId } = useBookmarks();
   const [title, setTitle] = useState(bookmark?.title ?? '');
   const [url, setUrl] = useState(bookmark?.url ?? '');
   const [icon, setIcon] = useState(bookmark?.icon);
@@ -22,6 +23,15 @@ export function BookmarkDialog({ bookmark, onClose }: Props) {
   const [folderId, setFolderId] = useState<string | null>(bookmark ? bookmark.folderId : activeFolderId);
   const [error, setError] = useState('');
   const previewUrl = normalizeUrl(url) ?? '';
+
+  const onDelete = (target: Bookmark) => {
+    const all = useBookmarks.getState().bookmarks;
+    const index = all.findIndex((b) => b.id === target.id);
+    const saved = all[index] ?? target;
+    remove(target.id);
+    onClose();
+    undoToast(`${quoted(saved.title)} deleted`, () => restore(saved, index));
+  };
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -91,10 +101,7 @@ export function BookmarkDialog({ bookmark, onClose }: Props) {
           {bookmark && (
             <button
               type="button"
-              onClick={() => {
-                remove(bookmark.id);
-                onClose();
-              }}
+              onClick={() => onDelete(bookmark)}
               className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-500/10 dark:text-red-400"
             >
               <Trash2 size={16} /> Delete

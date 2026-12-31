@@ -34,6 +34,8 @@ interface BookmarksState {
   add: (input: BookmarkInput) => void;
   update: (id: string, patch: Partial<BookmarkInput>) => void;
   remove: (id: string) => void;
+  /** Puts a deleted shortcut back where it was (Undo). */
+  restore: (bookmark: Bookmark, index: number) => void;
   togglePin: (id: string) => void;
   move: (activeId: string, overId: string) => void;
   importMany: (items: BookmarkInput[]) => number;
@@ -87,6 +89,15 @@ export const useBookmarks = create<BookmarksState>()(
       update: (id, patch) =>
         set((s) => ({ bookmarks: s.bookmarks.map((b) => (b.id === id ? { ...b, ...patch } : b)) })),
       remove: (id) => set((s) => ({ bookmarks: s.bookmarks.filter((b) => b.id !== id) })),
+      restore: (bookmark, index) =>
+        set((s) => {
+          if (s.bookmarks.some((b) => b.id === bookmark.id)) return s;
+          // Its folder may have been deleted in the meantime.
+          const folderId = s.folders.some((f) => f.id === bookmark.folderId) ? bookmark.folderId : null;
+          const bookmarks = [...s.bookmarks];
+          bookmarks.splice(index < 0 ? bookmarks.length : Math.min(index, bookmarks.length), 0, { ...bookmark, folderId });
+          return { bookmarks };
+        }),
       togglePin: (id) =>
         set((s) => ({ bookmarks: s.bookmarks.map((b) => (b.id === id ? { ...b, pinned: !b.pinned } : b)) })),
       move: (activeId, overId) =>

@@ -1,15 +1,18 @@
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import { getFont } from '@/data/fonts';
 import { hexToRgbChannels, isLightColor } from '@/lib/color';
 import { useSettings } from '@/store/settings';
 import { useResolvedDark } from './useResolvedDark';
 
-/** Pushes the appearance settings onto <html> as a class + CSS variables. */
+/**
+ * Pushes the appearance settings onto <html> as a class + CSS variables. A layout effect, so a theme
+ * change applied inside flushSync (see lib/motion.ts) is on the page before the browser captures it.
+ */
 export function useApplyAppearance() {
   const a = useSettings((s) => s.appearance);
   const dark = useResolvedDark();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement;
     root.classList.toggle('dark', dark);
     root.classList.toggle('no-anim', !a.animations);

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { ArrowDown, ArrowUp, Eye, EyeOff } from 'lucide-react';
+import { glide } from '@/lib/motion';
 import { useSettings, type SectionId } from '@/store/settings';
 import { useUI } from '@/store/ui';
 
@@ -35,10 +36,10 @@ export function EditableSection({ id, prev, next, children }: Props) {
         <div className="glass-strong flex items-center gap-0.5 rounded-xl p-0.5">
           {(prev || next) && (
             <>
-              <button type="button" className={control} disabled={!prev} onClick={() => prev && swapSections(id, prev)} aria-label={`Move ${LABELS[id]} up`} title="Move up">
+              <button type="button" className={control} disabled={!prev} onClick={() => prev && glide(() => swapSections(id, prev))} aria-label={`Move ${LABELS[id]} up`} title="Move up">
                 <ArrowUp size={15} />
               </button>
-              <button type="button" className={control} disabled={!next} onClick={() => next && swapSections(id, next)} aria-label={`Move ${LABELS[id]} down`} title="Move down">
+              <button type="button" className={control} disabled={!next} onClick={() => next && glide(() => swapSections(id, next))} aria-label={`Move ${LABELS[id]} down`} title="Move down">
                 <ArrowDown size={15} />
               </button>
             </>
@@ -46,7 +47,7 @@ export function EditableSection({ id, prev, next, children }: Props) {
           <button
             type="button"
             className={control}
-            onClick={() => toggleSection(id)}
+            onClick={() => glide(() => toggleSection(id))}
             aria-label={hidden ? `Show ${LABELS[id]}` : `Hide ${LABELS[id]}`}
             aria-pressed={!hidden}
             title={hidden ? 'Show' : 'Hide'}

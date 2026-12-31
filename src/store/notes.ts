@@ -16,6 +16,8 @@ interface NotesState {
   update: (id: string, text: string) => void;
   togglePin: (id: string) => void;
   remove: (id: string) => void;
+  /** Brings a deleted note back (Undo). */
+  restore: (note: Note) => void;
 }
 
 /** Pinned first, then most recently edited. */
@@ -35,6 +37,7 @@ export const useNotes = create<NotesState>()(
         set((s) => ({ notes: s.notes.map((n) => (n.id === id ? { ...n, text, updatedAt: Date.now() } : n)) })),
       togglePin: (id) => set((s) => ({ notes: s.notes.map((n) => (n.id === id ? { ...n, pinned: !n.pinned } : n)) })),
       remove: (id) => set((s) => ({ notes: s.notes.filter((n) => n.id !== id) })),
+      restore: (note) => set((s) => (s.notes.some((n) => n.id === note.id) ? s : { notes: [...s.notes, note] })),
     }),
     { name: 'nextab-notes', version: 1, storage: createJSONStorage(() => extensionStorage), partialize: ({ notes }) => ({ notes }) },
   ),

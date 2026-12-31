@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pause, Play, RotateCcw, SkipForward, Timer } from 'lucide-react';
 import { useNow } from '@/hooks/useNow';
+import { burstFrom } from '@/lib/burst';
 import { chime } from '@/lib/sound';
 import { formatDuration } from '@/lib/time';
 import { durationMs, usePomodoro, type PomodoroPhase } from '@/store/pomodoro';
@@ -15,19 +16,44 @@ const PHASES: { id: PomodoroPhase; label: string }[] = [
 const RADIUS = 52;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
+/** Shown in the ring for a few seconds when a session ends, by the phase that just finished. */
+const CHEERS: Record<PomodoroPhase, string> = {
+  work: 'Nice focus! Time for a break ☕',
+  short: 'Break’s over — back to it 💪',
+  long: 'Recharged? Let’s go 🚀',
+};
+const CHEER_MS = 4000;
+
 export function PomodoroWidget() {
   const p = usePomodoro();
   const now = useNow().getTime();
   const remaining = p.running && p.endsAt ? Math.max(0, p.endsAt - now) : p.remainingMs;
   const progress = 1 - remaining / durationMs(p, p.phase);
   const label = PHASES.find((x) => x.id === p.phase)!.label;
+  const ringRef = useRef<HTMLDivElement>(null);
+  const [cheer, setCheer] = useState<string | null>(null);
+
+  // The ring fills steadily second by second, but rewinds quickly (reset, next phase).
+  const lastProgress = useRef(progress);
+  const rewinding = progress < lastProgress.current - 0.0001;
+  useEffect(() => {
+    lastProgress.current = progress;
+  }, [progress]);
 
   // Finish: only the visible tab advances, so several open tabs don't all count the session.
   useEffect(() => {
     if (!p.running || remaining > 0 || document.visibilityState !== 'visible') return;
     if (p.sound) chime();
+    setCheer(CHEERS[p.phase]);
+    if (p.phase === 'work') burstFrom(ringRef.current, { confetti: true, count: 36, distance: [60, 130], duration: 1500 });
     p.advance();
   }, [p.running, remaining]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!cheer) return;
+    const id = setTimeout(() => setCheer(null), CHEER_MS);
+    return () => clearTimeout(id);
+  }, [cheer]);
 
   // Show the countdown in the tab title while running.
   useEffect(() => {
@@ -63,7 +89,7 @@ export function PomodoroWidget() {
         ))}
       </div>
 
-      <div className="relative mx-auto size-36">
+      <div ref={ringRef} className={`relative mx-auto size-36 ${cheer ? 'pomo-cheer' : ''}`}>
         <svg viewBox="0 0 120 120" className="size-full -rotate-90">
           <circle cx="60" cy="60" r={RADIUS} fill="none" strokeWidth="6" className="stroke-slate-900/10 dark:stroke-white/10" />
           <circle
@@ -73,7 +99,7 @@ export function PomodoroWidget() {
             fill="none"
             strokeWidth="6"
             strokeLinecap="round"
-            className="stroke-accent transition-[stroke-dashoffset] duration-1000 ease-linear"
+            className={`stroke-accent transition-[stroke-dashoffset] ${rewinding ? 'duration-700 ease-out' : 'duration-1000 ease-linear'}`}
             strokeDasharray={CIRCUMFERENCE}
             strokeDashoffset={CIRCUMFERENCE * (1 - Math.min(1, Math.max(0, progress)))}
           />
@@ -81,7 +107,13 @@ export function PomodoroWidget() {
         <div className="absolute inset-0 grid place-items-center text-center">
           <div>
             <p className="text-3xl font-semibold tabular-nums">{formatDuration(remaining)}</p>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">{label}</p>
+            {cheer ? (
+              <p key={cheer} className="mx-auto max-w-28 animate-pop-in text-[11px] leading-tight font-medium text-accent">
+                {cheer}
+              </p>
+            ) : (
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">{label}</p>
+            )}
           </div>
         </div>
       </div>

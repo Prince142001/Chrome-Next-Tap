@@ -20,9 +20,38 @@ export interface Motion {
   hover: boolean;
   /** Dock icons grow under the cursor. */
   magnify: boolean;
+  /** A new theme spreads out in a circle from where you clicked; layout changes glide into place. */
+  transitions: boolean;
+  /** Wallpaper layers shift with depth as the mouse moves. */
+  parallax: boolean;
+  /** Clicking an empty spot plays a small effect that suits the wallpaper. */
+  clickFx: boolean;
 }
 
-export const DEFAULT_MOTION: Motion = { background: 'normal', clock: 'roll', entrance: 'rise', hover: true, magnify: true };
+export const DEFAULT_MOTION: Motion = {
+  background: 'normal',
+  clock: 'roll',
+  entrance: 'rise',
+  hover: true,
+  magnify: true,
+  transitions: true,
+  parallax: true,
+  clickFx: true,
+};
+
+/** Options added to Motion after the first release. */
+const LATER_MOTION_KEYS = ['transitions', 'parallax', 'clickFx'] as const;
+
+/**
+ * Fills in motion options missing from older saves. New options default to on, except for people
+ * who had picked "Still" (nothing moves) before the options existed.
+ */
+function normalizeMotion(m: Partial<Motion> | undefined): Motion {
+  const merged = { ...DEFAULT_MOTION, ...m };
+  const wasStill = m?.background === 'off' && m.clock === 'none' && m.entrance === 'none' && m.hover === false && m.magnify === false;
+  if (wasStill) for (const k of LATER_MOTION_KEYS) if (m[k] === undefined) merged[k] = false;
+  return merged;
+}
 
 export type Background =
   | { type: 'preset'; id: string }
@@ -251,7 +280,7 @@ export const ACCENT_SWATCHES = ['#6366f1', '#3b82f6', '#06b6d4', '#10b981', '#84
 
 /** Fills in options added in later versions (older saved themes lack them). */
 export function normalizeAppearance(a: Partial<Appearance>): Appearance {
-  return { ...DEFAULT_APPEARANCE, ...a, motion: { ...DEFAULT_MOTION, ...a.motion } };
+  return { ...DEFAULT_APPEARANCE, ...a, motion: normalizeMotion(a.motion) };
 }
 
 /** JSON with sorted keys, so key order never affects comparisons. */
@@ -278,24 +307,24 @@ export interface MotionPreset {
 }
 
 export const MOTION_PRESETS: MotionPreset[] = [
-  { id: 'lively', name: 'Lively', description: 'Rolling clock, drifting aurora, glow on hover', motion: DEFAULT_MOTION },
+  { id: 'lively', name: 'Lively', description: 'Rolling clock, wallpaper that follows the mouse, glow on hover', motion: DEFAULT_MOTION },
   {
     id: 'calm',
     name: 'Calm',
     description: 'Slow drift, soft fades, nothing jumps',
-    motion: { background: 'slow', clock: 'fade', entrance: 'blur', hover: true, magnify: false },
+    motion: { ...DEFAULT_MOTION, background: 'slow', clock: 'fade', entrance: 'blur', magnify: false },
   },
   {
     id: 'playful',
     name: 'Playful',
-    description: 'Flip clock, faster aurora, zoom-in entrance',
-    motion: { background: 'fast', clock: 'flip', entrance: 'zoom', hover: true, magnify: true },
+    description: 'Flip clock, faster wallpapers, zoom-in entrance',
+    motion: { ...DEFAULT_MOTION, background: 'fast', clock: 'flip', entrance: 'zoom' },
   },
   {
     id: 'still',
     name: 'Still',
     description: 'Nothing moves on its own',
-    motion: { background: 'off', clock: 'none', entrance: 'none', hover: false, magnify: false },
+    motion: { background: 'off', clock: 'none', entrance: 'none', hover: false, magnify: false, transitions: false, parallax: false, clickFx: false },
   },
 ];
 

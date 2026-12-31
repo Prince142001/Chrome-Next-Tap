@@ -42,56 +42,67 @@ const METEORS: [number, number, number, number, number][] = [
   [4, 34, 190, 29, -21],
 ];
 
+/** Parallax depth of each star layer: the small, faint stars are the farthest away and move most. */
+const LAYER_DEPTH = [1, 0.7, 0.45];
+
 export function CosmosBackdrop({ dark }: { dark: boolean }) {
   return (
     <div className={`cosmos-backdrop absolute inset-0 overflow-hidden ${dark ? 'is-dark' : 'is-light'}`}>
-      <div className="cosmos-nebula cosmos-nebula-a" />
-      <div className="cosmos-nebula cosmos-nebula-b" />
+      <div className="absolute inset-0" data-depth="1">
+        <div className="cosmos-nebula cosmos-nebula-a" />
+        <div className="cosmos-nebula cosmos-nebula-b" />
+      </div>
 
       {LAYERS.map((l, i) => (
-        <div
-          key={i}
-          className="cosmos-stars"
-          style={
-            {
-              backgroundImage: l.bg,
-              backgroundSize: `${l.tile}px ${l.tile}px`,
-              opacity: l.opacity,
-              '--cs-tile': `${l.tile}px`,
-              '--cs-dur': `${l.dur}s`,
-            } as React.CSSProperties
-          }
-        />
+        <div key={i} className="absolute -inset-8" data-depth={LAYER_DEPTH[i]}>
+          <div
+            className="cosmos-stars"
+            style={
+              {
+                backgroundImage: l.bg,
+                backgroundSize: `${l.tile}px ${l.tile}px`,
+                opacity: l.opacity,
+                '--cs-tile': `${l.tile}px`,
+                '--cs-dur': `${l.dur}s`,
+              } as React.CSSProperties
+            }
+          />
+        </div>
       ))}
 
-      {TWINKLES.map((t, i) => (
-        <span
-          key={i}
-          className="cosmos-twinkle"
-          style={
-            {
-              left: `${t.x}%`,
-              top: `${t.y}%`,
-              width: t.s,
-              height: t.s,
-              '--cs-dur': `${t.dur}s`,
-              '--cs-delay': `${t.delay}s`,
-            } as React.CSSProperties
-          }
-        />
-      ))}
+      <div className="absolute inset-0" data-depth="0.8">
+        {TWINKLES.map((t, i) => (
+          <span
+            key={i}
+            className="cosmos-twinkle"
+            style={
+              {
+                left: `${t.x}%`,
+                top: `${t.y}%`,
+                width: t.s,
+                height: t.s,
+                '--cs-dur': `${t.dur}s`,
+                '--cs-delay': `${t.delay}s`,
+              } as React.CSSProperties
+            }
+          />
+        ))}
 
-      {METEORS.map(([top, left, len, dur, delay], i) => (
-        <span
-          key={i}
-          className="cosmos-meteor"
-          style={{ top: `${top}%`, left: `${left}%`, width: len, '--cs-dur': `${dur}s`, '--cs-delay': `${delay}s` } as React.CSSProperties}
-        />
-      ))}
+        {METEORS.map(([top, left, len, dur, delay], i) => (
+          <span
+            key={i}
+            className="cosmos-meteor"
+            style={{ top: `${top}%`, left: `${left}%`, width: len, '--cs-dur': `${dur}s`, '--cs-delay': `${delay}s` } as React.CSSProperties}
+          />
+        ))}
+      </div>
 
-      <div className="cosmos-planet">
-        <div className="cosmos-surface" />
-        <div className="cosmos-shade" />
+      {/* The planet is the nearest thing, so it moves least. */}
+      <div className="absolute inset-0" data-depth="0.2">
+        <div className="cosmos-planet">
+          <div className="cosmos-surface" />
+          <div className="cosmos-shade" />
+        </div>
       </div>
     </div>
   );
