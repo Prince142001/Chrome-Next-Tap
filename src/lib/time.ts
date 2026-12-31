@@ -49,3 +49,15 @@ export function utcOffset(d = new Date()): string {
   const m = Math.abs(mins) % 60;
   return `UTC${sign}${h}${m ? `:${String(m).padStart(2, '0')}` : ''}`;
 }
+
+/** How far the wall clock has gone round today, in ms (what an analog clock's hands show). */
+export function clockMs(d = new Date()): number {
+  return ((d.getHours() * 60 + d.getMinutes()) * 60 + d.getSeconds()) * 1000 + d.getMilliseconds();
+}
+
+/** Share of today that has passed (0–1) and the ms left until midnight; right on days the clocks change. */
+export function dayProgress(d = new Date()): { done: number; left: number } {
+  const start = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const end = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime();
+  return { done: (d.getTime() - start) / (end - start), left: end - d.getTime() };
+}

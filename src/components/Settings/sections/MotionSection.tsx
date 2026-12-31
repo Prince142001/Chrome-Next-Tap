@@ -1,5 +1,5 @@
 import { Check, Feather, Sparkles, Wand2, ZapOff, type LucideIcon } from 'lucide-react';
-import { RollingTime } from '@/components/Clock/Clock';
+import { RollingTime } from '@/components/Clock/RollingTime';
 import { Segmented } from '@/components/ui/Segmented';
 import { Toggle } from '@/components/ui/Toggle';
 import { MOTION_PRESETS, sameMotion, type Motion } from '@/data/themes';
@@ -55,7 +55,7 @@ export function MotionSection() {
         </div>
       </Group>
 
-      <Group title="Clock digits">
+      <Group title="Clock digits" description="How the numbers change. Static also makes the analog clock’s hands tick instead of sweep.">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Clock animation">
           {(['roll', 'flip', 'fade', 'none'] as const).map((mode) => (
             <button

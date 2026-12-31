@@ -7,6 +7,8 @@ import { DEFAULT_APPEARANCE, normalizeAppearance, type Appearance, type Layout, 
 
 export type { Layout, ThemeMode };
 export type ClockStyle = 'classic' | 'thin' | 'bold' | 'mono' | 'outline';
+export type ClockFace = 'digital' | 'analog' | 'words' | 'ring';
+export type ClockSize = 'small' | 'medium' | 'large';
 /** Page blocks the layout editor can reorder or hide. */
 export type SectionId = 'clock' | 'search' | 'shortcuts' | 'widgets';
 export const DEFAULT_SECTION_ORDER: SectionId[] = ['clock', 'search', 'shortcuts'];
@@ -18,6 +20,10 @@ export interface Settings {
   clock24h: boolean;
   showSeconds: boolean;
   clockStyle: ClockStyle;
+  clockFace: ClockFace;
+  clockSize: ClockSize;
+  /** Second hand on the analog face (separate from showSeconds, which is for digits). */
+  secondHand: boolean;
   showGreeting: boolean;
   showDate: boolean;
   searchEngineId: string;
@@ -53,6 +59,9 @@ export const DEFAULT_SETTINGS: Settings = {
   clock24h: false,
   showSeconds: false,
   clockStyle: 'classic',
+  clockFace: 'digital',
+  clockSize: 'medium',
+  secondHand: true,
   showGreeting: true,
   showDate: true,
   searchEngineId: DEFAULT_ENGINE_ID,
