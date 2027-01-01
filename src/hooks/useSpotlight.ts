@@ -11,11 +11,14 @@ export function useSpotlight() {
     let y = 0;
     const update = () => {
       frame = 0;
-      for (const el of document.querySelectorAll<HTMLElement>('[data-spotlight]')) {
-        const r = el.getBoundingClientRect();
-        el.style.setProperty('--mx', `${x - r.left}px`);
-        el.style.setProperty('--my', `${y - r.top}px`);
-      }
+      if (document.documentElement.classList.contains('no-hover-fx')) return;
+      // All reads first, then all writes: mixing them forces a fresh style pass per element.
+      const els = [...document.querySelectorAll<HTMLElement>('[data-spotlight]')];
+      const rects = els.map((el) => el.getBoundingClientRect());
+      els.forEach((el, i) => {
+        el.style.setProperty('--mx', `${x - rects[i].left}px`);
+        el.style.setProperty('--my', `${y - rects[i].top}px`);
+      });
     };
     const onMove = (e: PointerEvent) => {
       x = e.clientX;

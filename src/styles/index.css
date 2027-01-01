@@ -228,10 +228,12 @@ html body {
   mask:
     linear-gradient(#000 0 0) content-box exclude,
     linear-gradient(#000 0 0);
-  animation: spin-angle 4s linear infinite;
+  /* Paused while hidden: animating --angle restyles the page every frame. */
+  animation: spin-angle 4s linear infinite paused;
 }
 .command-bar:focus-within::before {
   opacity: 1;
+  animation-play-state: running;
 }
 .command-bar:focus-within {
   box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-accent) 12%, transparent), 0 20px 50px -20px color-mix(in srgb, var(--color-accent) 60%, transparent);
