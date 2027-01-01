@@ -7,7 +7,7 @@ import { useUI } from '@/store/ui';
 import { Group } from '../parts';
 
 /** Tiny wireframe of each layout: c = clock, s = search, t = shortcut tiles. */
-function Wireframe({ layout }: { layout: Layout }) {
+export function Wireframe({ layout }: { layout: Layout }) {
   const bar = 'rounded-full bg-current';
   const clock = (w: string) => <div className={`${bar} h-2.5 ${w} opacity-80`} />;
   const search = (w: string) => <div className={`${bar} h-1.5 ${w} opacity-40`} />;
@@ -64,7 +64,7 @@ function Wireframe({ layout }: { layout: Layout }) {
   }
 }
 
-const LAYOUTS: { value: Layout; label: string; hint: string }[] = [
+export const LAYOUTS: { value: Layout; label: string; hint: string }[] = [
   { value: 'center', label: 'Centered', hint: 'Classic, everything in the middle' },
   { value: 'left', label: 'Left', hint: 'Editorial, aligned to the left' },
   { value: 'split', label: 'Split', hint: 'Clock left, search & shortcuts right' },

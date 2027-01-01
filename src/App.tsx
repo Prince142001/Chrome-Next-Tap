@@ -10,6 +10,7 @@ import { SearchBar } from '@/components/SearchBar/SearchBar';
 import { SettingsPanel } from '@/components/Settings/SettingsPanel';
 import { StatusBar } from '@/components/StatusBar/StatusBar';
 import { Toaster } from '@/components/ui/Toaster';
+import { Welcome } from '@/components/Welcome/Welcome';
 import { WidgetRow } from '@/components/Widgets/WidgetRow';
 import { useApplyAppearance } from '@/hooks/useApplyAppearance';
 import { useSpotlight } from '@/hooks/useSpotlight';
@@ -109,7 +110,8 @@ export default function App() {
   const padding = dockVisible ? (statusBar ? 'pb-32' : 'pb-24') : statusBar ? 'pb-10' : '';
 
   return (
-    <div className={`relative flex min-h-screen flex-col overflow-x-hidden ${padding} ${editing ? 'pt-16' : ''}`}>
+    // .app-root: the welcome screen shrinks this into its live preview.
+    <div className={`app-root relative flex min-h-screen flex-col overflow-x-hidden ${padding} ${editing ? 'pt-16' : ''}`}>
       <Background />
       <Header />
       <Main layout={layout} />
@@ -125,6 +127,7 @@ export default function App() {
       <LayoutEditorBar />
       <SettingsPanel />
       <Toaster />
+      <Welcome />
     </div>
   );
 }

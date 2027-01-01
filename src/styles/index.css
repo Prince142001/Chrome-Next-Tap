@@ -2499,3 +2499,280 @@ html body {
 :root[data-skin='hacker'] .face-ring .ring-arc {
   filter: drop-shadow(0 0 4px color-mix(in srgb, var(--color-accent) 70%, transparent));
 }
+
+/* ----------------------------------------------------------- welcome screen */
+/* While it shows the page can't scroll. During setup the page shrinks into a framed live preview
+   beside the panel (Welcome.tsx works out where: --wp-x, --wp-y, --wp-s) and grows back at the end. */
+:root[data-welcome] {
+  overflow: hidden;
+}
+:root[data-welcome] .app-root {
+  height: 100vh;
+  overflow: hidden;
+  transform-origin: 0 0;
+  transition:
+    transform 900ms cubic-bezier(0.65, 0, 0.25, 1),
+    border-radius 900ms cubic-bezier(0.65, 0, 0.25, 1),
+    box-shadow 900ms ease;
+}
+:root[data-welcome='setup'] .app-root {
+  transform: translate(var(--wp-x, 0px), var(--wp-y, 0px)) scale(var(--wp-s, 1));
+  /* Divided by the scale so they look the same size on screen. */
+  border-radius: calc(20px / var(--wp-s, 1));
+  box-shadow:
+    0 0 0 calc(1px / var(--wp-s, 1)) rgb(255 255 255 / 0.14),
+    0 calc(30px / var(--wp-s, 1)) calc(90px / var(--wp-s, 1)) rgb(0 0 0 / 0.55);
+}
+
+/* Dark studio backdrop around the preview, lit by the chosen accent colour. */
+.wl-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(55% 50% at 12% 8%, color-mix(in srgb, var(--color-accent) 30%, transparent), transparent 70%),
+    radial-gradient(50% 45% at 92% 96%, color-mix(in srgb, var(--color-accent) 18%, transparent), transparent 70%),
+    linear-gradient(160deg, #0d1022, #05060d);
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+.wl-backdrop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse at 60% 50%, black, transparent 75%);
+}
+:root[data-welcome='setup'] .wl-backdrop {
+  opacity: 1;
+}
+.wl-preview-label {
+  position: fixed;
+  z-index: -1;
+  left: var(--wp-x, 0px);
+  top: max(6px, calc(var(--wp-y, 0px) - 28px));
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.55);
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+.wl-preview-label::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--color-accent);
+  box-shadow: 0 0 10px var(--color-accent);
+  animation: wl-live 1.8s ease-in-out infinite;
+}
+@keyframes wl-live {
+  50% {
+    opacity: 0.35;
+  }
+}
+:root[data-welcome='setup'] .wl-preview-label {
+  opacity: 1;
+  transition: opacity 500ms ease 700ms;
+}
+
+/* The hello: big, centred, over the blurred page. */
+.wl-hero {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  text-align: center;
+  color: #fff;
+  background: radial-gradient(ellipse at center, rgb(5 6 13 / 0.35), rgb(5 6 13 / 0.72));
+  backdrop-filter: blur(18px) saturate(1.2);
+  transition: opacity 500ms ease;
+}
+.wl-hero.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 450ms ease,
+    visibility 0s linear 450ms;
+}
+.wl-logo {
+  position: relative;
+  animation: wl-logo 900ms cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+  filter: drop-shadow(0 0 28px color-mix(in srgb, var(--color-accent) 55%, transparent));
+}
+/* A soft ring pulses out of the logo now and then. */
+.wl-logo::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 28%;
+  border: 2px solid var(--color-accent);
+  opacity: 0;
+  animation: wl-ring 2.8s ease-out 1s infinite;
+}
+@keyframes wl-logo {
+  from {
+    opacity: 0;
+    scale: 0.55;
+    rotate: -10deg;
+  }
+}
+@keyframes wl-ring {
+  0% {
+    opacity: 0.6;
+    scale: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
+    scale: 1.6;
+  }
+}
+/* Lines that rise in one after another (--d is each one's place in the queue). */
+.wl-rise {
+  animation: wl-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--d, 0) * 110ms + 200ms);
+}
+@keyframes wl-rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+    filter: blur(6px);
+  }
+}
+
+/* The steps, in a glass panel on the left (along the bottom in a narrow window). */
+.wl-panel {
+  position: fixed;
+  z-index: 65;
+  top: 20px;
+  bottom: 20px;
+  left: 20px;
+  width: var(--wp-panel, 420px);
+  display: flex;
+  flex-direction: column;
+  padding: 26px 28px 24px;
+  border-radius: 24px;
+  color: #f1f5f9;
+  background: rgb(14 17 34 / 0.8);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  backdrop-filter: blur(24px) saturate(1.3);
+  box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.6);
+  transition:
+    translate 700ms cubic-bezier(0.22, 1, 0.36, 1) 200ms,
+    opacity 500ms ease 200ms;
+}
+.wl-panel.is-hidden {
+  translate: -48px 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    translate 450ms ease,
+    opacity 350ms ease,
+    visibility 0s linear 450ms;
+}
+@media (max-height: 780px) {
+  .wl-panel {
+    padding-top: 20px;
+    padding-bottom: 18px;
+  }
+}
+@media (max-width: 859px) {
+  .wl-panel {
+    top: auto;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    width: auto;
+    height: 56vh;
+  }
+  .wl-panel.is-hidden {
+    translate: 0 48px;
+  }
+}
+.wl-progress {
+  display: flex;
+  gap: 6px;
+}
+.wl-progress > span {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.12);
+}
+.wl-progress > span::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-accent);
+  transform-origin: left;
+  scale: 0 1;
+  transition: scale 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.wl-progress > .is-current::after {
+  scale: 0.5 1;
+}
+.wl-progress > .is-done::after {
+  scale: 1 1;
+}
+.wl-step {
+  margin-right: -10px;
+  padding-right: 10px;
+  animation: wl-step-next 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.wl-step.is-back {
+  animation-name: wl-step-back;
+}
+@keyframes wl-step-next {
+  from {
+    opacity: 0;
+    translate: 32px 0;
+  }
+}
+@keyframes wl-step-back {
+  from {
+    opacity: 0;
+    translate: -32px 0;
+  }
+}
+/* The finishing tick draws itself (the drawn state is the default, so it shows with animations off). */
+.wl-check :is(circle, path) {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.wl-check circle {
+  stroke-width: 3;
+  stroke-dasharray: 152;
+  animation: wl-draw-ring 700ms ease-out 100ms both;
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--color-accent) 60%, transparent));
+}
+.wl-check path {
+  stroke-width: 3.5;
+  stroke-dasharray: 36;
+  animation: wl-draw-tick 400ms ease-out 600ms both;
+}
+@keyframes wl-draw-ring {
+  from {
+    stroke-dashoffset: 152;
+  }
+}
+@keyframes wl-draw-tick {
+  from {
+    stroke-dashoffset: 36;
+  }
+}

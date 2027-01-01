@@ -23,6 +23,10 @@ interface UIState {
   /** On-page layout editor. */
   editingLayout: boolean;
   setEditingLayout: (on: boolean) => void;
+  /** Welcome screen opened again from Settings (it also shows until `onboarded` is set). */
+  welcomeOpen: boolean;
+  openWelcome: () => void;
+  closeWelcome: () => void;
 }
 
 /** Transient (not persisted) UI state. */
@@ -34,4 +38,7 @@ export const useUI = create<UIState>()((set) => ({
   setSection: (section) => set({ section }),
   editingLayout: false,
   setEditingLayout: (editingLayout) => set({ editingLayout, ...(editingLayout ? { settingsOpen: false } : {}) }),
+  welcomeOpen: false,
+  openWelcome: () => set({ welcomeOpen: true, settingsOpen: false, editingLayout: false }),
+  closeWelcome: () => set({ welcomeOpen: false }),
 }));

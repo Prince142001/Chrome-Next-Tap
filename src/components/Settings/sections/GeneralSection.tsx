@@ -1,11 +1,14 @@
-import { inputClass } from '@/components/ui/field';
+import { Sparkles } from 'lucide-react';
+import { ghostButton, inputClass } from '@/components/ui/field';
 import { useApps } from '@/store/apps';
 import { useSettings } from '@/store/settings';
+import { useUI } from '@/store/ui';
 import { ConfirmButton, Group } from '../parts';
 
 export function GeneralSection() {
   const { userName, update, reset } = useSettings();
   const resetApps = useApps((s) => s.reset);
+  const openWelcome = useUI((s) => s.openWelcome);
 
   return (
     <>
@@ -20,6 +23,12 @@ export function GeneralSection() {
             onChange={(e) => update({ userName: e.target.value })}
           />
         </label>
+      </Group>
+
+      <Group title="Welcome" description="Walk through choosing your name, a theme and a layout again, with a live preview.">
+        <button type="button" onClick={openWelcome} className={`${ghostButton} -mx-1 flex items-center gap-2 !px-3`}>
+          <Sparkles size={16} className="text-accent" /> Run setup again
+        </button>
       </Group>
 
       <Group

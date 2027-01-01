@@ -34,6 +34,8 @@ export interface Settings {
   /** Order of clock / search / shortcuts (widgets always sit at the bottom). */
   sectionOrder: SectionId[];
   hiddenSections: SectionId[];
+  /** The welcome screen has been finished or skipped. */
+  onboarded: boolean;
 }
 
 interface SettingsState extends Settings {
@@ -71,6 +73,7 @@ export const DEFAULT_SETTINGS: Settings = {
   savedThemes: [],
   sectionOrder: DEFAULT_SECTION_ORDER,
   hiddenSections: [],
+  onboarded: false,
 };
 
 export const useSettings = create<SettingsState>()(
@@ -118,7 +121,7 @@ export const useSettings = create<SettingsState>()(
           hiddenSections: s.hiddenSections.includes(id) ? s.hiddenSections.filter((x) => x !== id) : [...s.hiddenSections, id],
         })),
       resetSections: () => set({ sectionOrder: DEFAULT_SECTION_ORDER, hiddenSections: [] }),
-      reset: () => set({ ...DEFAULT_SETTINGS, savedThemes: get().savedThemes }),
+      reset: () => set({ ...DEFAULT_SETTINGS, savedThemes: get().savedThemes, onboarded: get().onboarded }),
     }),
     {
       name: 'nextab-settings',
@@ -139,7 +142,15 @@ export const useSettings = create<SettingsState>()(
         const sectionOrder = [...(p.sectionOrder ?? []), ...DEFAULT_SECTION_ORDER].filter(
           (id, i, a) => a.indexOf(id) === i && DEFAULT_SECTION_ORDER.includes(id),
         );
-        return { ...current, ...p, sectionOrder, appearance: normalizeAppearance({ ...current.appearance, ...p.appearance }) };
+        return {
+          ...current,
+          ...p,
+          sectionOrder,
+          appearance: normalizeAppearance({ ...current.appearance, ...p.appearance }),
+          // Nothing saved yet means a fresh install (or a new, empty profile): show the welcome screen.
+          // Settings saved before it existed belong to someone already using NexTab.
+          onboarded: p.onboarded ?? persisted != null,
+        };
       },
     },
   ),

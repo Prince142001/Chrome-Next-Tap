@@ -41,7 +41,20 @@ function previewCss(bg: Background): string {
 
 /* ---------------------------------------------------------------- themes */
 
-function ThemeCard({ theme, active, onApply, onDelete }: { theme: Theme; active: boolean; onApply: () => void; onDelete?: () => void }) {
+export function ThemeCard({
+  theme,
+  active,
+  onApply,
+  onDelete,
+  compact,
+}: {
+  theme: Theme;
+  active: boolean;
+  onApply: () => void;
+  onDelete?: () => void;
+  /** Shorter preview, for the welcome screen. */
+  compact?: boolean;
+}) {
   const a = theme.appearance;
   const imageUrl = useImageUrl(a.background.type === 'image' ? a.background.imageId : undefined);
   const bgImage = a.background.type === 'image' ? imageUrl ?? a.background.url : undefined;
@@ -56,7 +69,7 @@ function ThemeCard({ theme, active, onApply, onDelete }: { theme: Theme; active:
         className={`w-full overflow-hidden rounded-xl border-2 text-left transition ${active ? 'border-accent' : 'border-transparent hover:border-slate-400/40'}`}
       >
         <div
-          className="relative h-20 bg-cover bg-center"
+          className={`relative bg-cover bg-center ${compact ? 'h-12' : 'h-20'}`}
           style={{ background: bgImage ? `center / cover url("${bgImage}")` : previewCss(a.background) }}
         >
           <div
