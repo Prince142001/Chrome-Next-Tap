@@ -22,13 +22,11 @@ export function SearchBar() {
 
   useDismiss(menuRef, menuOpen, () => setMenuOpen(false));
 
-  // "/" focuses the search box from anywhere on the page (Ctrl/⌘+K too, if the browser lets it through).
+  // "/" focuses the search box from anywhere on the page (Ctrl/⌘+K opens the command bar instead).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const typing = (e.target as HTMLElement).closest('input, textarea, select, [contenteditable="true"]');
-      const slash = e.key === '/' && !typing;
-      const cmdK = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k';
-      if (!slash && !cmdK) return;
+      if (e.key !== '/' || typing || document.querySelector('[data-modal]')) return;
       e.preventDefault();
       inputRef.current?.focus();
       inputRef.current?.select();

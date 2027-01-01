@@ -1,11 +1,12 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { Palette, PencilRuler, Search, type LucideIcon } from 'lucide-react';
+import { Command, Palette, PencilRuler, type LucideIcon } from 'lucide-react';
 import { ThemeCard } from '@/components/Settings/sections/AppearanceSection';
 import { LAYOUTS, Wireframe } from '@/components/Settings/sections/LayoutSection';
 import { Segmented } from '@/components/ui/Segmented';
 import { BUILT_IN_THEMES, matchesTheme, type Theme } from '@/data/themes';
 import { burstFrom } from '@/lib/burst';
 import { reveal } from '@/lib/motion';
+import { MOD_KEY } from '@/lib/platform';
 import { useSettings, type ClockFace } from '@/store/settings';
 
 interface StepProps {
@@ -117,12 +118,15 @@ export function LayoutStep({ label }: StepProps) {
   );
 }
 
+const KBD = 'rounded border border-white/15 bg-white/10 px-1.5 py-0.5 font-mono text-xs';
+
 const TIPS: { icon: LucideIcon; text: ReactNode }[] = [
   {
-    icon: Search,
+    icon: Command,
     text: (
       <>
-        Press <kbd className="rounded border border-white/15 bg-white/10 px-1.5 py-0.5 font-mono text-xs">/</kbd> to jump to search from anywhere.
+        Press <kbd className={KBD}>{MOD_KEY} K</kbd> to do almost anything from the keyboard: switch themes, start a timer, open a shortcut.{' '}
+        <kbd className={KBD}>/</kbd> jumps to search.
       </>
     ),
   },

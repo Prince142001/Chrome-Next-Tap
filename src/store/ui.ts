@@ -27,6 +27,11 @@ interface UIState {
   welcomeOpen: boolean;
   openWelcome: () => void;
   closeWelcome: () => void;
+  /** Ctrl+K command bar, optionally opened with some text already typed. */
+  commandOpen: boolean;
+  commandQuery: string;
+  openCommand: (query?: string) => void;
+  closeCommand: () => void;
 }
 
 /** Transient (not persisted) UI state. */
@@ -41,4 +46,8 @@ export const useUI = create<UIState>()((set) => ({
   welcomeOpen: false,
   openWelcome: () => set({ welcomeOpen: true, settingsOpen: false, editingLayout: false }),
   closeWelcome: () => set({ welcomeOpen: false }),
+  commandOpen: false,
+  commandQuery: '',
+  openCommand: (commandQuery = '') => set({ commandOpen: true, commandQuery }),
+  closeCommand: () => set({ commandOpen: false }),
 }));

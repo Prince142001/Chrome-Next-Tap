@@ -29,7 +29,7 @@ import { SearchSection } from './sections/SearchSection';
 import { ShortcutsSection } from './sections/ShortcutsSection';
 import { WidgetsSection } from './sections/WidgetsSection';
 
-const SECTIONS: { id: SettingsSection; label: string; icon: LucideIcon; Component: ComponentType }[] = [
+export const SECTIONS: { id: SettingsSection; label: string; icon: LucideIcon; Component: ComponentType }[] = [
   { id: 'general', label: 'General', icon: SlidersHorizontal, Component: GeneralSection },
   { id: 'profiles', label: 'Profiles', icon: Users, Component: ProfilesSection },
   { id: 'appearance', label: 'Appearance', icon: Palette, Component: AppearanceSection },

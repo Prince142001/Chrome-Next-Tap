@@ -19,7 +19,9 @@ export function Modal({ title, onClose, children }: Props) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', onKey);
-    panelRef.current?.querySelector<HTMLElement>('input, button')?.focus();
+    // The first field, so you can type straight away (the close button comes first in the markup).
+    const panel = panelRef.current;
+    (panel?.querySelector<HTMLElement>('input, textarea, select') ?? panel?.querySelector<HTMLElement>('button'))?.focus();
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
 

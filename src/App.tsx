@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { Dock } from '@/components/AppLauncher/Dock';
 import { Background } from '@/components/Background/Background';
 import { BookmarkGrid } from '@/components/BookmarkGrid/BookmarkGrid';
+import { CommandBar } from '@/components/CommandBar/CommandBar';
 import { Clock } from '@/components/Clock/Clock';
 import { Header } from '@/components/Header/Header';
 import { EditableSection } from '@/components/LayoutEditor/EditableSection';
@@ -126,6 +127,7 @@ export default function App() {
       <StatusBar />
       <LayoutEditorBar />
       <SettingsPanel />
+      <CommandBar />
       <Toaster />
       <Welcome />
     </div>

@@ -26,7 +26,7 @@ import { useSettings } from '@/store/settings';
 import { ColorField, Group } from '../parts';
 
 /** CSS background used for small previews (images are handled separately). */
-function previewCss(bg: Background): string {
+export function previewCss(bg: Background): string {
   switch (bg.type) {
     case 'preset':
       return getWallpaper(bg.id).css;
