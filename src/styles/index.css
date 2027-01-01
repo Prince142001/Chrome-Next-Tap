@@ -2801,3 +2801,110 @@ html body {
     stroke-dashoffset: 36;
   }
 }
+
+/* -------------------------------------------------------------- idle screen */
+/* After a while without input (Clock → Idle screen) everything but the wallpaper fades away and a
+   big, soft clock takes over (IdleScreen.tsx). Faded blocks become hidden once they're invisible,
+   so their glass isn't painted behind the clock; waking brings them back faster than they left. */
+:root[data-idle='on'] {
+  overflow: hidden;
+}
+:root[data-idle='on'] .app-root > :not([data-idle-keep]) {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 1200ms ease,
+    visibility 0s linear 1200ms;
+}
+:root[data-idle='waking'] .app-root > :not([data-idle-keep]) {
+  transition: opacity 450ms ease;
+}
+/* Nobody can see the search box's glow while idle, so it needn't keep turning. */
+:root[data-idle='on'] .command-bar::before {
+  animation-play-state: paused;
+}
+
+/* The clock's layer: a light veil over the wallpaper so the time reads clearly, no cursor. It
+   catches the waking click, so nothing under it gets pressed. */
+.idle-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  overflow: hidden;
+  cursor: none;
+  background: rgb(255 255 255 / 0.16);
+  transition: opacity 1400ms ease;
+}
+:root.dark .idle-screen {
+  background: rgb(0 0 0 / 0.3);
+}
+@starting-style {
+  .idle-screen {
+    opacity: 0;
+  }
+}
+.idle-screen.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 450ms;
+}
+
+/* The clock settles in, then drifts very slowly around the middle (easier on screens left on). */
+.idle-stage {
+  display: flex;
+  width: 100%;
+  max-width: 80rem;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  text-shadow: 0 1px 24px rgb(255 255 255 / 0.35);
+  transition: scale 1600ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: idle-drift 80s ease-in-out infinite alternate;
+}
+:root.dark .idle-stage {
+  text-shadow: 0 2px 28px rgb(0 0 0 / 0.35);
+}
+@starting-style {
+  .idle-stage {
+    scale: 0.96;
+  }
+}
+@keyframes idle-drift {
+  0% {
+    translate: -1.5vw -1.2vh;
+  }
+  35% {
+    translate: 1.2vw 1.5vh;
+  }
+  70% {
+    translate: -0.6vw 2vh;
+  }
+  100% {
+    translate: 1.5vw -1.5vh;
+  }
+}
+
+.idle-hint {
+  position: absolute;
+  right: 0;
+  bottom: 2.5rem;
+  left: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-align: center;
+  text-transform: uppercase;
+  opacity: 0;
+  transition: opacity 800ms ease;
+}
+.idle-hint.is-shown {
+  opacity: 0.6;
+  transition-delay: 700ms;
+}
+@starting-style {
+  .idle-hint.is-shown {
+    opacity: 0;
+  }
+}

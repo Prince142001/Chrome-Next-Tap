@@ -99,6 +99,8 @@ export function Toaster() {
     <div
       role="status"
       aria-live="polite"
+      // Toasts stay on top of the idle screen (e.g. a Pomodoro session ending).
+      data-idle-keep
       className={`pointer-events-none fixed left-4 ${bottom} z-[60] flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2`}
     >
       {toasts.map((t, i) => (

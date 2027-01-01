@@ -38,7 +38,8 @@ const FACE_SIZE: Record<Layout, string> = {
 /** Clock → Size: scales every face (digital included) from its size in the layout. */
 const SIZE_SCALE: Record<ClockSize, number> = { small: 0.8, medium: 1, large: 1.25 };
 
-function Face({ face, now }: { face: ClockFace; now: Date }) {
+/** The chosen face. `digitalSize` replaces the digital face's size for the layout (see DigitalFace). */
+export function Face({ face, now, digitalSize }: { face: ClockFace; now: Date; digitalSize?: string }) {
   switch (face) {
     case 'analog':
       return <AnalogFace now={now} />;
@@ -47,8 +48,32 @@ function Face({ face, now }: { face: ClockFace; now: Date }) {
     case 'ring':
       return <RingFace now={now} />;
     default:
-      return <DigitalFace now={now} />;
+      return <DigitalFace now={now} size={digitalSize} />;
   }
+}
+
+/** The date under the clock, in the skin's voice. `className` sets its size and spacing. */
+export function ClockDate({ now, className = 'mt-3 text-xs' }: { now: Date; className?: string }) {
+  const skin = useSettings((s) => s.appearance.skin);
+  if (skin === 'developer') {
+    return (
+      <p className={`font-mono text-slate-500 dark:text-slate-400 ${className}`}>
+        <span className="text-accent">❯</span> {now.toLocaleDateString(undefined, { weekday: 'short' }).toLowerCase()} {isoDate(now)}
+      </p>
+    );
+  }
+  if (skin === 'hacker') {
+    return (
+      <p className={`font-mono tracking-[0.2em] text-accent/70 uppercase ${className}`}>
+        sys.date {isoDate(now)} <span className="opacity-60">//</span> {now.toLocaleDateString(undefined, { weekday: 'short' })}
+      </p>
+    );
+  }
+  return (
+    <p className={`font-medium tracking-[0.2em] text-slate-500 uppercase dark:text-slate-400 ${className}`}>
+      {now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
+    </p>
+  );
 }
 
 export function Clock() {
@@ -57,7 +82,6 @@ export function Clock() {
   const skin = useSettings((s) => s.appearance.skin);
   const dev = skin === 'developer';
   const hacker = skin === 'hacker';
-  const date = now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
   const name = userName.trim();
   const compact = layout === 'compact';
   const left = layout === 'left' || layout === 'split';
@@ -112,19 +136,7 @@ export function Clock() {
       <div key={clockFace} className={`flex w-full ${left ? 'justify-start' : 'justify-center'} ${graphic && !compact ? 'my-1' : ''} ${switched ? 'face-in' : ''}`}>
         <Face face={clockFace} now={now} />
       </div>
-      {showDate && dev && (
-        <p className="mt-3 font-mono text-xs text-slate-500 dark:text-slate-400">
-          <span className="text-accent">❯</span> {now.toLocaleDateString(undefined, { weekday: 'short' }).toLowerCase()} {isoDate(now)}
-        </p>
-      )}
-      {showDate && hacker && (
-        <p className="mt-3 font-mono text-xs tracking-[0.2em] text-accent/70 uppercase">
-          sys.date {isoDate(now)} <span className="opacity-60">//</span> {now.toLocaleDateString(undefined, { weekday: 'short' })}
-        </p>
-      )}
-      {showDate && !dev && !hacker && (
-        <p className="mt-3 text-xs font-medium tracking-[0.2em] text-slate-500 uppercase dark:text-slate-400">{date}</p>
-      )}
+      {showDate && <ClockDate now={now} />}
     </section>
   );
 }

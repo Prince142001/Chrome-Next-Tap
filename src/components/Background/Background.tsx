@@ -162,7 +162,8 @@ export function Background() {
   useClickEffects(fxRef, motion.clickFx ? clickFxFor(bg.type === 'preset' ? getWallpaper(bg.id) : null) : null);
 
   return (
-    <div ref={rootRef} aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    // data-idle-keep: the wallpaper stays when the page fades to the idle screen.
+    <div ref={rootRef} aria-hidden data-idle-keep className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
       <Layer bg={bg} dark={dark} />
       {overlay > 0 && (
         <div

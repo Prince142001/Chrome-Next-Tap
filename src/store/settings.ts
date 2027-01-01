@@ -36,6 +36,8 @@ export interface Settings {
   hiddenSections: SectionId[];
   /** The welcome screen has been finished or skipped. */
   onboarded: boolean;
+  /** Seconds without input before the page fades to the idle clock (0 = never). */
+  idleAfter: number;
 }
 
 interface SettingsState extends Settings {
@@ -74,6 +76,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sectionOrder: DEFAULT_SECTION_ORDER,
   hiddenSections: [],
   onboarded: false,
+  idleAfter: 60,
 };
 
 export const useSettings = create<SettingsState>()(

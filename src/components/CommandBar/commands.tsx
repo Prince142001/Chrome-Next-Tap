@@ -7,6 +7,7 @@ import {
   LayoutTemplate,
   ListTodo,
   Monitor,
+  MonitorPause,
   Moon,
   PanelBottom,
   Pause,
@@ -210,7 +211,7 @@ const SECTION_KEYWORDS: Record<SettingsSection, string> = {
   appearance: 'theme colours colors wallpaper background accent font blur glass dark light',
   layout: 'layout dock arrange sections blocks hide',
   motion: 'animations motion effects parallax reduce still',
-  clock: 'clock time 24 hour seconds face analog digital word ring date greeting',
+  clock: 'clock time 24 hour seconds face analog digital word ring date greeting idle screensaver',
   search: 'search engine google bing duckduckgo custom',
   shortcuts: 'shortcuts bookmarks import folders sites',
   apps: 'apps launcher dock pin',
@@ -381,6 +382,15 @@ export function buildCommands(s: Sources): Command[] {
     add({ id: 'clock:seconds', group: 'clock', title: st.showSeconds ? 'Hide seconds' : 'Show seconds', subtitle: 'Clock', keywords: 'clock seconds', icon: icon(Clock), run: setClock({ showSeconds: !st.showSeconds }) });
   }
   add({ id: 'clock:greeting', group: 'clock', title: st.showGreeting ? 'Hide greeting' : 'Show greeting', subtitle: 'Clock', keywords: 'clock greeting good morning name hello', icon: icon(Hand), run: setClock({ showGreeting: !st.showGreeting }) });
+  add({
+    id: 'clock:idle',
+    group: 'clock',
+    title: st.idleAfter ? 'Turn off the idle screen' : 'Turn on the idle screen',
+    subtitle: st.idleAfter ? 'The big clock when you leave the page alone' : 'A big clock after a minute without input',
+    keywords: 'idle screen saver screensaver away afk fade clock',
+    icon: icon(MonitorPause),
+    run: () => useSettings.getState().update({ idleAfter: st.idleAfter ? 0 : 60 }),
+  });
   add({ id: 'clock:date', group: 'clock', title: st.showDate ? 'Hide date' : 'Show date', subtitle: 'Clock', keywords: 'clock date day today', icon: icon(CalendarDays), run: setClock({ showDate: !st.showDate }) });
 
   const bg = appearance.background;
@@ -446,6 +456,7 @@ export function buildCommands(s: Sources): Command[] {
     icon: icon(PanelBottom),
     run: () => useSettings.getState().update({ showDock: !st.showDock }),
   });
+  add({ id: 'action:idle', group: 'actions', title: 'Idle screen now', subtitle: 'Fade to a big clock until you move the mouse', keywords: 'idle screen saver screensaver away afk fade clock', icon: icon(MonitorPause), run: () => ui().setIdle(true) });
   add({ id: 'action:welcome', group: 'actions', title: 'Run setup again', subtitle: 'The welcome screen', keywords: 'welcome setup onboarding tour start', icon: icon(WandSparkles), run: () => ui().openWelcome() });
 
   // Category openers for the empty box.

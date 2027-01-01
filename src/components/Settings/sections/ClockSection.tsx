@@ -1,12 +1,15 @@
+import { MonitorPause } from 'lucide-react';
 import { AnalogFace } from '@/components/Clock/AnalogFace';
 import { CLOCK_STYLE_CLASS, formatTime } from '@/components/Clock/format';
 import { RingFace } from '@/components/Clock/RingFace';
 import { WordFace } from '@/components/Clock/WordFace';
+import { ghostButton } from '@/components/ui/field';
 import { Segmented } from '@/components/ui/Segmented';
 import { Toggle } from '@/components/ui/Toggle';
 import { useNow } from '@/hooks/useNow';
 import { glide } from '@/lib/motion';
 import { useSettings, type ClockFace, type ClockSize, type ClockStyle } from '@/store/settings';
+import { useUI } from '@/store/ui';
 import { Group } from '../parts';
 
 const FACES: { value: ClockFace; label: string; hint: string }[] = [
@@ -22,6 +25,16 @@ const STYLES: { value: ClockStyle; label: string }[] = [
   { value: 'bold', label: 'Bold' },
   { value: 'mono', label: 'Mono' },
   { value: 'outline', label: 'Outline' },
+];
+
+/** Seconds without input before the idle screen (0 = never). */
+const IDLE_AFTER = [
+  { value: '0', label: 'Off' },
+  { value: '30', label: '30 sec' },
+  { value: '60', label: '1 min' },
+  { value: '120', label: '2 min' },
+  { value: '300', label: '5 min' },
+  { value: '600', label: '10 min' },
 ];
 
 /** A small, live copy of each face. */
@@ -48,7 +61,8 @@ function FacePreview({ face, now }: { face: ClockFace; now: Date }) {
 }
 
 export function ClockSection() {
-  const { clock24h, showSeconds, clockStyle, clockFace, clockSize, secondHand, showGreeting, showDate, update } = useSettings();
+  const { clock24h, showSeconds, clockStyle, clockFace, clockSize, secondHand, showGreeting, showDate, idleAfter, update } = useSettings();
+  const setIdle = useUI((s) => s.setIdle);
   const now = useNow();
   const { time } = formatTime(now, clock24h, false);
   const hasDigits = clockFace === 'digital' || clockFace === 'ring';
@@ -128,6 +142,19 @@ export function ClockSection() {
         {hasDigits && <Toggle label="Show seconds" checked={showSeconds} onChange={(v) => update({ showSeconds: v })} />}
         <Toggle label="Show greeting" checked={showGreeting} onChange={(v) => update({ showGreeting: v })} />
         <Toggle label="Show date" checked={showDate} onChange={(v) => update({ showDate: v })} />
+      </Group>
+
+      <Group
+        title="Idle screen"
+        description="When you leave the page alone for a while, everything fades away except a big, soft clock over your wallpaper. Move the mouse or press a key to bring it back."
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <span>Fade to the clock after</span>
+          <Segmented label="Idle screen after" value={String(idleAfter)} onChange={(v) => update({ idleAfter: Number(v) })} options={IDLE_AFTER} />
+        </div>
+        <button type="button" onClick={() => setIdle(true)} className={`${ghostButton} -mx-1 flex items-center gap-2 !px-3`}>
+          <MonitorPause size={16} className="text-accent" /> Preview the idle screen
+        </button>
       </Group>
     </>
   );

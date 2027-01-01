@@ -39,8 +39,11 @@ function useFitWidth() {
 
 const PREFERRED = 'calc(var(--clock-size) * var(--clock-scale, 1))';
 
-/** The classic face: big digits that roll, flip or fade as they change. */
-export function DigitalFace({ now }: { now: Date }) {
+/**
+ * The classic face: big digits that roll, flip or fade as they change. `size` replaces the
+ * layout's preferred size (a class setting --clock-size), e.g. for the idle screen.
+ */
+export function DigitalFace({ now, size: sizeClass }: { now: Date; size?: string }) {
   const { clock24h, showSeconds, clockStyle, layout } = useSettings();
   const clockMotion = useSettings((s) => s.appearance.motion.clock);
   const skin = useSettings((s) => s.appearance.skin);
@@ -49,16 +52,18 @@ export function DigitalFace({ now }: { now: Date }) {
   const { time, dayPeriod } = formatTime(now, clock24h, showSeconds);
   const compact = layout === 'compact';
   // Preferred clock size (times Clock → Size); useFitWidth may shrink it to fit the column.
-  const size = compact
-    ? '[--clock-size:3.75rem] sm:[--clock-size:4.5rem]'
-    : layout === 'zen'
-      ? '[--clock-size:6rem] sm:[--clock-size:10rem]'
-      : '[--clock-size:6rem] sm:[--clock-size:8rem]';
+  const size =
+    sizeClass ??
+    (compact
+      ? '[--clock-size:3.75rem] sm:[--clock-size:4.5rem]'
+      : layout === 'zen'
+        ? '[--clock-size:6rem] sm:[--clock-size:10rem]'
+        : '[--clock-size:6rem] sm:[--clock-size:8rem]');
   const { boxRef, rowRef, fit } = useFitWidth();
 
   return (
     // justify-content is inherited, so the digits line up the way the clock block does.
-    <div ref={boxRef} className="flex w-full justify-[inherit]">
+    <div ref={boxRef} className="flex w-full [justify-content:inherit]">
       <div
         ref={rowRef}
         className={`flex items-baseline gap-[0.07em] whitespace-nowrap ${size}`}

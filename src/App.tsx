@@ -5,6 +5,7 @@ import { BookmarkGrid } from '@/components/BookmarkGrid/BookmarkGrid';
 import { CommandBar } from '@/components/CommandBar/CommandBar';
 import { Clock } from '@/components/Clock/Clock';
 import { Header } from '@/components/Header/Header';
+import { IdleScreen } from '@/components/Idle/IdleScreen';
 import { EditableSection } from '@/components/LayoutEditor/EditableSection';
 import { LayoutEditorBar } from '@/components/LayoutEditor/LayoutEditorBar';
 import { SearchBar } from '@/components/SearchBar/SearchBar';
@@ -129,6 +130,7 @@ export default function App() {
       <SettingsPanel />
       <CommandBar />
       <Toaster />
+      <IdleScreen />
       <Welcome />
     </div>
   );

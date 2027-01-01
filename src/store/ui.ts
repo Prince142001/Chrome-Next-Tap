@@ -32,6 +32,9 @@ interface UIState {
   commandQuery: string;
   openCommand: (query?: string) => void;
   closeCommand: () => void;
+  /** Idle screen: everything fades away except a big clock, until the mouse moves or a key is pressed. */
+  idle: boolean;
+  setIdle: (idle: boolean) => void;
 }
 
 /** Transient (not persisted) UI state. */
@@ -50,4 +53,6 @@ export const useUI = create<UIState>()((set) => ({
   commandQuery: '',
   openCommand: (commandQuery = '') => set({ commandOpen: true, commandQuery }),
   closeCommand: () => set({ commandOpen: false }),
+  idle: false,
+  setIdle: (idle) => set({ idle }),
 }));
